@@ -1,7 +1,7 @@
-# Flappy Bird contest: five setups (2026-11-24)
+# Flappy Bird contest: six setups (2026-11-24)
 
 Each setup is asked to build a Flappy Bird game for phones as one `index.html`, from the same prompt, by itself, with
-nothing else running. Flint and MTPLX serve Inkling 2 Mini locally and run in pi, as in the
+nothing else running. Flint, MTPLX and inferd serve Inkling 2 Mini locally and run in pi, as in the
 [weather contest](weather-app-contest). Sonnet 5.5 (Claude Code, `claude -p`), Ember-1 and DeepSeek V4.1 Flash (both on the Fireworks API, in pi) are cloud reference
 points: different models, so read them as yardsticks, not as engine results.
 One run each on one machine; see the disclaimer on the [home page](../).
@@ -18,18 +18,18 @@ animating frame, game over when left alone, a tap that restarts, and a simple bo
 
 ## Results
 
-| | Flint | MTPLX | Sonnet 5.5 | Ember-1 | DeepSeek V4.1 Flash |
-|---|---|---|---|---|---|
-| Model and harness | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Sonnet 5.5, Claude Code | Ember-1, pi | DeepSeek V4.1 Flash, pi |
-| Where it runs | Local (Flint) | Local (MTPLX) | Cloud (Anthropic API) | Cloud (Fireworks API) | Cloud (Fireworks API) |
-| Gate | passed | passed | passed | passed | passed |
-| Rounds needed | 1 | 1 | 1 | 1 | 1 |
-| Wall time | 255 s (4 min) | 458 s (8 min) | 106 s | 77 s | 312 s (5 min) |
-| Model turns | 14 | 16 | 6 | 5 | 20 |
-| Tool calls | 14 | 15 | 2 | 4 | 19 |
-| Output tokens | 26,529 | 23,896 | 19,088 | 6,192 | 49,923 |
-| index.html | 408 lines | 504 lines | 348 lines | 489 lines | 697 lines |
-| **Cost of the run** | **$0** (local) | **$0** (local) | **$0.18** | **$0.13** | **$0.09** |
+| | Flint | MTPLX | inferd | Sonnet 5.5 | Ember-1 | DeepSeek V4.1 Flash |
+|---|---|---|---|---|---|---|
+| Model and harness | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Sonnet 5.5, Claude Code | Ember-1, pi | DeepSeek V4.1 Flash, pi |
+| Where it runs | Local (Flint) | Local (MTPLX) | Local (inferd) | Cloud (Anthropic API) | Cloud (Fireworks API) | Cloud (Fireworks API) |
+| Gate | passed | passed | passed | passed | passed | passed |
+| Rounds needed | 1 | 1 | 1 | 1 | 1 | 1 |
+| Wall time | 255 s (4 min) | 458 s (8 min) | 783 s (13 min) | 106 s | 77 s | 312 s (5 min) |
+| Model turns | 14 | 16 | 20 | 6 | 5 | 20 |
+| Tool calls | 14 | 15 | 19 | 2 | 4 | 19 |
+| Output tokens | 26,529 | 23,896 | 24,709 | 19,088 | 6,192 | 49,923 |
+| index.html | 408 lines | 504 lines | 697 lines | 348 lines | 489 lines | 697 lines |
+| **Cost of the run** | **$0** (local) | **$0** (local) | **$0** (local) | **$0.18** | **$0.13** | **$0.09** |
 
 Turns and tool calls are counted from each harness's own session log, so they are comparable in size, not exactly in meaning.
 These are Flint's second run. Its first run (2 rounds, 605 s) passed an earlier gate while drawing only sky and clouds, so the gate was tightened to require a visible bird and Flint was rerun. The first run's page is kept in the repository history, not hosted.
@@ -40,8 +40,8 @@ Local runs cost nothing in API fees; electricity is not counted. Sonnet 5.5's fi
 
 ## Play them
 
-The three games, exactly as each model wrote them, with no edits. Open them on a phone:
-[Flint](../demos/flappy/flint/), [MTPLX](../demos/flappy/mtplx/) and
+The six games, exactly as each model wrote them, with no edits. Open them on a phone:
+[Flint](../demos/flappy/flint/), [MTPLX](../demos/flappy/mtplx/), [inferd](../demos/flappy/inferd/),
 [Sonnet 5.5](../demos/flappy/sonnet/), [Ember-1](../demos/flappy/ember/) and [DeepSeek V4.1 Flash](../demos/flappy/deepseek/).
 
 ## What each one built
@@ -55,6 +55,10 @@ Each strip shows the ready screen, a frame during play and the game-over screen,
 **MTPLX**:
 
 ![MTPLX's game: ready screen with title and bird, a pipe during play, a game-over screen with score and best](../assets/flappy/mtplx.png)
+
+**inferd**:
+
+![inferd's game: title with bird on the ready screen, a pipe during play, a game-over card with score and best](../assets/flappy/inferd.png)
 
 **Sonnet 5.5**:
 
@@ -72,11 +76,12 @@ My reading of the screenshots:
 
 - **Flint:** complete and readable: clouds, bird, pipes with caps, ground, a score and a restart prompt. The ready-screen prompt overlaps the bird slightly, and the game-over screen lacks a score card, so it is the plainest of the three.
 - **MTPLX:** clean and complete: sun, clouds, bird, pipe with caps, ground, readable overlays.
+- **inferd:** complete and close to MTPLX in look: sun, clouds, pipes with caps, striped ground, a title and a game-over card. The ready-screen bird sits on the title and the card is semi-transparent, so a pipe shows through it.
 - **Ember-1:** complete and tidy, with a sun, clouds, a game-over card and a restart prompt. The card overlaps a pipe, and the ground and bird are plain.
 - **DeepSeek V4.1 Flash:** the most designed of the cloud runs: a big title, a glassy score panel and a sun glow. The panel is semi-transparent and a pipe shows through it.
 - **Sonnet 5.5:** the most polished (hills, striped ground, score card). One flaw: a pipe's cap sits offset from its body.
 
-None of the three was played by a person; the games were judged from gate screenshots and the bot.
+None of the six was played by a person; the games were judged from gate screenshots and the bot.
 
 ## Other contest
 
@@ -86,5 +91,6 @@ The same setups also built a native macOS app in the [weather-app contest](weath
 
 - One run per setup. Three or more runs are needed before ranking anyone.
 - The gate is a floor, not a grade. It now checks that the bird is drawn where the hook says, but it cannot judge looks or feel. MTPLX and Sonnet were rechecked against the tightened gate and still pass.
+- inferd ran after the other setups, with its own settings (2 agents, 64k context, DFlash2 drafter); I did not compare swap use with the earlier runs, so its slower time against MTPLX is not a clean engine comparison.
 - The machine had heavy swap in use during these runs, which can lengthen local wall times.
-- Re-run it: `TASK=flappy bash agent-bench/weather/contest.sh flint mtplx sonnet`.
+- Re-run it: `TASK=flappy bash agent-bench/weather/contest.sh flint mtplx inferd sonnet`.
