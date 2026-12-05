@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#4ec0ca">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Flappy Bird — a tiny portrait tap-to-fly game.">
+<title>Flappy Bird</title>
+<style>
+  /* ---------- reset / mobile-first shell ---------- */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #4ec0ca;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    /* no scrolling, no pull-to-refresh, no pinch-zoom, no selection */
+    touch-action: none;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    position: fixed;              /* lock it: no rubber-banding */
+    inset: 0;
+    overscroll-behavior-y: none;
+  }
+
+  #game {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* Invisible probes: let us read the safe-area insets (notch / home bar). */
+  #sat, #sab {
+    position: fixed;
+    left: 0; top: 0;
+    width: 0; height: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #sat { padding-top: env(safe-area-inset-top, 0px); }
+  #sab { padding-bottom: env(safe-area-inset-bottom, 0px); left: 0; top: auto; bottom: 0; }
+
+  noscript {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+    padding: 24px; text-align: center; font-size: 16px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Flappy Bird game. Tap anywhere to flap."></canvas>
+<div id="sat" aria-hidden="true"></div>
+<div id="sab" aria-hidden="true"></div>
+<noscript>This game needs JavaScript enabled.</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------------------------------------------------------------- elements
+  var cvs = document.getElementById('game');
+  var ctx = cvs.getContext('2d', { alpha: false });
+  var satEl = document.getElementById('sat');
+  var sabEl = document.getElementById('sab');
+
+  var FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+
+  // ------------------------------------------------------------------ sizing
+  var W = 0, H = 0, dpr = 1;                 // CSS pixels
+  var safeTop = 0, safeBottom = 0, safeLeft = 0, safeRight = 0;
+
+  // derived, responsive tuning values (recomputed on every resize)
+  var S = {
+    groundH: 90,      // height of the ground strip
+    playH: 0,         // H - groundH  (the flyable area)
+    birdR: 20,
+    birdX: 100,
+    gravity: 1800,    // px / s^2
+    flapV: -560,      // px / s
+    speed: 170,       // pipe scroll speed, px / s
+    gap: 200,         // vertical opening
+    pipeW: 64,
+    spacing: 240,     // horizontal distance between pipes
+    fontScore: 64,
+    fontBig: 34
+  };
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function readSafeArea() {
+    // The probes only have padding, so their border-box = the inset amount.
+    safeTop = satEl ? satEl.getBoundingClientRect().height : 0;
+    safeBottom = sabEl ? sabEl.getBoundingClientRect().height : 0;
+    if (!isFinite(safeTop) || safeTop < 0) safeTop = 0;
+    if (!isFinite(safeBottom) || safeBottom < 0) safeBottom = 0;
+    safeLeft = 0;
+    safeRight = Math.max(0, (window.innerWidth || W) - W);
+  }
+
+  function resize() {
+    var rect = cvs.getBoundingClientRect();
+    var nw = Math.max(1, Math.round(rect.width || window.innerWidth || 1));
+    var nh = Math.max(1, Math.round(rect.height || window.innerHeight || 1));
+    var ndpr = clamp(window.devicePixelRatio || 1, 1, 3);
+
+    W = nw; H = nh; dpr = ndpr;
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    // draw in CSS pixels, sharp on high-DPI screens
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    readSafeArea();
+
+    // ---- tuning that adapts to the screen
+    S.groundH = clamp(H * 0.13, 56, 130);
+    S.playH = Math.max(120, H - S.groundH);
+    S.birdR = clamp(Math.min(W, H) * 0.045, 16, 32);
+    S.birdX = clamp(W * 0.30, S.birdR * 2.4, W * 0.42);
+    S.speed = clamp(W * 0.42, 120, 300);              // pipe scroll speed, px/s
+    S.pipeW = clamp(W * 0.17, 46, 92);
+    S.spacing = clamp(W * 0.66, S.pipeW * 2.4, 380);  // px between pipes
+    S.gap = clamp(S.playH * 0.26, S.birdR * 5.0, 250);
+
+    // Physics tuned from time constants so it plays the same on any screen:
+    // one pipe interval is T_p seconds, and a free-fall over T_p drops ~2.9 play
+    // areas (that is what makes you tap 2-3 times between pipes, as in the original).
+    var Tp = S.spacing / S.speed;
+    S.gravity = 2.9 * S.playH / (Tp * Tp);
+    var rise = S.playH * 0.11;                        // apex height of one flap
+    S.flapV = -Math.sqrt(2 * S.gravity * rise);
+    S.fontScore = clamp(W * 0.20, 40, 88);
+    S.fontBig = clamp(W * 0.105, 22, 40);
+
+    skyGrad = null;
+
+    // keep the bird sensible after an orientation change / URL bar collapse
+    G.bird.x = S.birdX;
+    G.bird.r = S.birdR;
+    if (G.state !== 'playing') {
+      G.bird.y = clamp(G.bird.y || readyY(), 0, S.playH);
+    } else {
+      G.bird.y = clamp(G.bird.y, 0, S.playH - S.birdR);
+    }
+    if (G.state === 'ready') G.bird.y = readyY();
+
+    for (var i = 0; i < G.pipes.length; i++) {
+      var pp = G.pipes[i];
+      pp.width = S.pipeW;
+      // after a rotation the old gap may no longer fit: pull it back in bounds
+      var lo = S.playH * 0.08, hi = S.playH - S.gap - S.playH * 0.08;
+      if (hi < lo) hi = lo;
+      if (pp.gapTop < lo) { pp.gapTop = lo; pp.gapBottom = lo + S.gap; }
+      else if (pp.gapBottom > hi + S.gap) { pp.gapBottom = hi + S.gap; pp.gapTop = pp.gapBottom - S.gap; }
+      if (pp.gapBottom - pp.gapTop < S.gap) {
+        var mid = (pp.gapTop + pp.gapBottom) / 2;
+        pp.gapTop = mid - S.gap / 2; pp.gapBottom = mid + S.gap / 2;
+      }
+    }
+    makeClouds();
+  }
+
+  function readyY() { return S.playH * 0.42; }
+
+  // ------------------------------------------------------------------- state
+  var G = {
+    state: 'ready',        // 'ready' | 'playing' | 'over'
+    score: 0,
+    best: 0,
+    bird: { x: 100, y: 0, r: 20, vy: 0 },
+    pipes: [],             // { x, width, gapTop, gapBottom, scored }
+    t: 0,
+    scroll: 0,             // ground scroll offset
+    flapT: 0,              // >0 while the wing is beating
+    overAt: 0,
+    shake: 0,
+    pop: 0,                // score "pop" animation
+    flash: 0
+  };
+
+  var clouds = [];
+  var skyGrad = null;
+
+  try {
+    var stored = window.localStorage.getItem('flappy.best');
+    G.best = stored ? (parseInt(stored, 10) || 0) : 0;
+  } catch (e) { G.best = 0; }
+
+  function saveBest() {
+    try { window.localStorage.setItem('flappy.best', String(G.best)); } catch (e) {}
+  }
+
+  function makeClouds() {
+    clouds.length = 0;
+    var n = clamp(Math.round(W / 160), 3, 8);
+    for (var i = 0; i < n; i++) {
+      clouds.push({
+        x: Math.random() * W,
+        y: rand(S.playH * 0.06, S.playH * 0.55),
+        s: rand(0.7, 1.5)
+      });
+    }
+  }
+
+  // ------------------------------------------------------------- game flow
+  function startGame() {
+    G.state = 'playing';
+    G.score = 0;
+    G.pipes.length = 0;
+    G.bird.y = readyY();
+    G.bird.vy = S.flapV * 0.6;
+    G.flapT = FLAP_DUR;
+    G.pop = 1;
+    G.shake = 0;
+    G.flash = 0;
+    beep(560, 0.06, 'square', 0.05);
+  }
+
+  function gameOver() {
+    if (G.state === 'over') return;
+    G.state = 'over';
+    G.overAt = G.t;
+    G.shake = 0.32;
+    G.flash = 0.35;
+    if (G.score > G.best) { G.best = G.score; saveBest(); }
+    beep(150, 0.18, 'sawtooth', 0.06);
+  }
+
+  function tap() {
+    if (G.state === 'ready') {
+      startGame();
+      return;
+    }
+    if (G.state === 'playing') {
+      G.bird.vy = S.flapV;
+      G.flapT = FLAP_DUR;
+      beep(760, 0.05, 'square', 0.04);
+      return;
+    }
+    // over -> restart (tiny guard so the killing tap can't restart instantly)
+    if (G.t - G.overAt > 0.25) startGame();
+  }
+
+  var FLAP_DUR = 0.24;
+
+  // ---------------------------------------------------------------- physics
+  function spawnPipe(x) {
+    var minTop = S.playH * 0.10;
+    var maxTop = S.playH - S.gap - S.playH * 0.10;
+    if (maxTop < minTop) { var mid = (minTop + maxTop) / 2; minTop = maxTop = mid; }
+    var prev = G.pipes.length ? G.pipes[G.pipes.length - 1].gapTop + S.gap / 2 : S.playH * 0.5;
+    var top = rand(minTop, maxTop);
+    // avoid unfair jumps: clamp how far the gap moves between pipes
+    var maxJump = S.playH * 0.30;
+    if (top - prev > maxJump) top = prev + maxJump;
+    if (prev - top > maxJump) top = prev - maxJump;
+    top = clamp(top, minTop, maxTop);
+    G.pipes.push({ x: x, width: S.pipeW, gapTop: top, gapBottom: top + S.gap, scored: false });
+  }
+
+  function step(dt) {
+    G.t += dt;
+    if (G.flapT > 0) G.flapT = Math.max(0, G.flapT - dt);
+    if (G.shake > 0) G.shake = Math.max(0, G.shake - dt);
+    if (G.flash > 0) G.flash = Math.max(0, G.flash - dt);
+    if (G.pop > 0) G.pop = Math.max(0, G.pop - dt * 3);
+
+    var bg = G.bird;
+
+    if (G.state === 'ready') {
+      G.scroll += S.speed * dt;
+      for (var c = 0; c < clouds.length; c++) {
+        clouds[c].x -= S.speed * 0.12 * dt;
+        if (clouds[c].x < -80 * clouds[c].s) clouds[c].x = W + 80 * clouds[c].s;
+      }
+      bg.x = S.birdX; bg.r = S.birdR;
+      bg.y = readyY() + Math.sin(G.t * 3.1) * S.playH * 0.035;
+      bg.vy = 0;
+      return;
+    }
+
+    if (G.state === 'over') {
+      // bird tumbles down to the ground; pipes stay put
+      bg.vy += S.gravity * dt;
+      bg.y += bg.vy * dt;
+      var floorOver = H - S.groundH - bg.r;
+      if (bg.y >= floorOver) { bg.y = floorOver; bg.vy = 0; }
+      return;
+    }
+
+    // ---- playing
+    G.scroll += S.speed * dt;
+    for (var i = 0; i < clouds.length; i++) {
+      clouds[i].x -= S.speed * 0.20 * dt;
+      if (clouds[i].x < -90 * clouds[i].s) {
+        clouds[i].x = W + rand(20, 90);
+        clouds[i].y = rand(S.playH * 0.06, S.playH * 0.55);
+      }
+    }
+
+    bg.vy += S.gravity * dt;
+    bg.y += bg.vy * dt;
+
+    // spawn pipes ahead of the bird
+    var lastX = G.pipes.length ? G.pipes[G.pipes.length - 1].x : -Infinity;
+    if (!G.pipes.length) spawnPipe(W + S.spacing * 0.55);
+    else if (lastX < W - S.spacing + S.pipeW) spawnPipe(lastX + S.spacing);
+
+    for (var j = G.pipes.length - 1; j >= 0; j--) {
+      var p = G.pipes[j];
+      p.x -= S.speed * dt;
+      if (!p.scored && bg.x > p.x + p.width) {
+        p.scored = true;
+        G.score++;
+        G.pop = 1;
+        beep(980 + Math.min(G.score, 20) * 12, 0.06, 'square', 0.04);
+      }
+      if (p.x + p.width < -20) G.pipes.splice(j, 1);
+    }
+
+    // ---- collisions: pipes
+    for (var k = 0; k < G.pipes.length; k++) {
+      var q = G.pipes[k];
+      if (bg.x + bg.r * 0.85 > q.x && bg.x - bg.r * 0.85 < q.x + q.width) {
+        if (bg.y - bg.r * 0.85 < q.gapTop || bg.y + bg.r * 0.85 > q.gapBottom) {
+          bg.y = clamp(bg.y, q.gapTop + bg.r * 0.85, q.gapBottom - bg.r * 0.85);
+          gameOver();
+          return;
+        }
+      }
+    }
+    // ---- ceiling
+    if (bg.y - bg.r <= 0) { bg.y = bg.r; gameOver(); return; }
+    // ---- ground
+    if (bg.y + bg.r >= H - S.groundH) {
+      bg.y = H - S.groundH - bg.r;
+      gameOver();
+      return;
+    }
+  }
+
+  // ------------------------------------------------------------------ audio
+  var actx = null;
+  function beep(freq, dur, type, vol) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended' && actx.resume) actx.resume();
+      var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.04, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) { /* audio is optional polish */ }
+  }
+
+  // ----------------------------------------------------------------- draw
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function outlined(text, x, y, size, fill, weight, align) {
+    ctx.font = (weight || 800) + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(3, size * 0.14);
+    ctx.strokeStyle = 'rgba(20,30,40,0.85)';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = fill || '#fff';
+    ctx.fillText(text, x, y);
+  }
+
+  function drawSky() {
+    if (!skyGrad) {
+      skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0.00, '#3aa9bd');
+      skyGrad.addColorStop(0.45, '#67c9d6');
+      skyGrad.addColorStop(1.00, '#bdeaf0');
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // sun
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = '#fff9c9';
+    ctx.beginPath();
+    ctx.arc(W * 0.82, safeTop + H * 0.10, Math.min(W, H) * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawClouds() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (var i = 0; i < clouds.length; i++) {
+      var c = clouds[i], r = 18 * c.s * (W / 400 + 0.6);
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+      ctx.arc(c.x + r * 0.95, c.y + r * 0.25, r * 0.75, 0, Math.PI * 2);
+      ctx.arc(c.x - r * 0.95, c.y + r * 0.3, r * 0.68, 0, Math.PI * 2);
+      ctx.arc(c.x + r * 0.2, c.y - r * 0.6, r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawPipes() {
+    for (var i = 0; i < G.pipes.length; i++) {
+      var p = G.pipes[i];
+      drawPipeBody(p.x, 0, p.width, p.gapTop);
+      drawPipeBody(p.x, p.gapBottom, p.width, H - S.groundH - p.gapBottom);
+    }
+  }
+
+  function drawPipeBody(x, y, w, h) {
+    if (h <= 0) return;
+    var g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0.00, '#4e9b25');
+    g.addColorStop(0.18, '#7ed957');
+    g.addColorStop(0.55, '#5cb52c');
+    g.addColorStop(1.00, '#356d18');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(24,52,12,0.9)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 1, y - 1, w - 2, h + 2);
+
+    // cap, drawn towards the gap (top pipe: cap at its bottom)
+    var isTop = y === 0;
+    var capH = clamp(S.pipeW * 0.42, 16, 30);
+    var over = clamp(S.pipeW * 0.14, 4, 10);
+    var cy = isTop ? y + h - capH : y;
+    ctx.fillStyle = g;
+    ctx.fillRect(x - over, cy, w + over * 2, capH);
+    ctx.strokeRect(x - over + 1, cy + 1, w + over * 2 - 2, capH - 2);
+  }
+
+  function drawGround() {
+    var gy = H - S.groundH;
+
+    // dirt
+    var g = ctx.createLinearGradient(0, gy, 0, H);
+    g.addColorStop(0, '#d9b667');
+    g.addColorStop(1, '#b9924a');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, gy, W, S.groundH);
+
+    // grass band with scrolling stripes
+    var band = clamp(S.groundH * 0.26, 12, 26);
+    ctx.fillStyle = '#63c74d';
+    ctx.fillRect(0, gy, W, band);
+    ctx.fillStyle = '#4fae3c';
+    var tile = clamp(W * 0.06, 14, 28);
+    var off = -(G.scroll % (tile * 2));
+    for (var x = off - tile * 2; x < W + tile * 2; x += tile * 2) {
+      ctx.fillRect(x, gy, tile, band);
+    }
+    ctx.fillStyle = 'rgba(24,52,12,0.35)';
+    ctx.fillRect(0, gy + band - 1.5, W, 1.5);
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    ctx.fillRect(0, gy, W, 1.5);
+
+    // pebbles
+    ctx.fillStyle = 'rgba(120,88,40,0.35)';
+    var po = -(G.scroll * 0.9 % 46);
+    for (var px = po - 46; px < W + 46; px += 46) {
+      ctx.beginPath();
+      ctx.arc(px + 12, gy + band + (H - gy - band) * 0.45, 3, 0, Math.PI * 2);
+      ctx.arc(px + 34, gy + band + (H - gy - band) * 0.75, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawBird() {
+    var b = G.bird, r = b.r;
+    // tilt follows velocity: nose up when flapping, nose down when falling
+    var rot;
+    if (G.state === 'over') rot = 1.2;                              // nose-plants on death
+    else if (G.state === 'ready') rot = Math.sin(G.t * 3.1) * 0.12;
+    else rot = clamp(b.vy / (S.playH * 1.1), -0.5, 1.2);            // tilts with speed
+
+    // wing beat: 1 -> 0 over FLAP_DUR
+    var f = G.flapT > 0 ? G.flapT / FLAP_DUR : 0;
+    var idle = G.state === 'playing' ? Math.sin(G.t * 6) * 0.25 + 0.25 : 0.5;
+    var wing = G.flapT > 0 ? Math.sin(f * Math.PI) : idle;
+
+    ctx.save();
+    ctx.translate(b.x, b.y);
+    ctx.rotate(rot);
+
+    // shadow-ish body gradient
+    var g = ctx.createLinearGradient(0, -r, 0, r);
+    g.addColorStop(0, '#ffe066');
+    g.addColorStop(0.6, '#ffd23f');
+    g.addColorStop(1, '#f0a92b');
+
+    // body
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.14, r, 0, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.5, r * 0.11);
+    ctx.strokeStyle = 'rgba(70,45,10,0.85)';
+    ctx.stroke();
+
+    // belly
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.1, r * 0.32, r * 0.7, r * 0.45, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,247,214,0.9)';
+    ctx.fill();
+
+    // wing (flaps)
+    ctx.save();
+    ctx.translate(-r * 0.15, r * 0.05);
+    ctx.rotate(-0.5 + wing * 1.15);
+    ctx.beginPath();
+    ctx.ellipse(-r * 0.32, 0, r * 0.62, r * 0.36, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff3bf';
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.2, r * 0.09);
+    ctx.strokeStyle = 'rgba(70,45,10,0.8)';
+    ctx.stroke();
+    ctx.restore();
+
+    // eye
+    ctx.beginPath();
+    ctx.arc(r * 0.46, -r * 0.34, r * 0.31, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, r * 0.07);
+    ctx.strokeStyle = 'rgba(70,45,10,0.8)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(r * 0.55, -r * 0.34, r * 0.14, 0, Math.PI * 2);
+    ctx.fillStyle = '#22303a';
+    ctx.fill();
+
+    // beak
+    ctx.beginPath();
+    ctx.moveTo(r * 0.72, r * 0.02);
+    ctx.lineTo(r * 1.5, r * 0.20);
+    ctx.lineTo(r * 0.72, r * 0.42);
+    ctx.closePath();
+    ctx.fillStyle = '#ff8c42';
+    ctx.fill();
+    ctx.lineWidth = Math.max(1, r * 0.07);
+    ctx.strokeStyle = 'rgba(120,55,10,0.9)';
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawScore() {
+    if (G.state === 'over') return;
+    var size = S.fontScore * (1 + G.pop * 0.12);
+    var y = safeTop + Math.max(26, H * 0.055) + size * 0.5;
+    var x = W * 0.5 + safeLeft * 0.5 - safeRight * 0.5;
+    outlined(String(G.score), x, y, size, '#fff');
+  }
+
+  function drawReady() {
+    var cy = S.playH * 0.22 + safeTop * 0.5;
+    outlined('FLAPPY', W * 0.5, cy, S.fontBig * 1.5, '#ffe066');
+    var py = S.playH * 0.60 + safeTop * 0.5;
+    var pulse = 0.75 + 0.25 * Math.sin(G.t * 3.4);
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    outlined('TAP TO START', W * 0.5, py, S.fontBig, '#fff');
+    ctx.restore();
+    if (G.best > 0) {
+      outlined('BEST ' + G.best, W * 0.5, py + S.fontBig * 1.4, S.fontBig * 0.62, '#eaffea');
+    }
+  }
+
+  function drawOver() {
+    var pw = Math.min(W * 0.86, 340);
+    var ph = clamp(S.playH * 0.42, 170, 260);
+    var px = (W - pw) / 2;
+    var py = S.playH * 0.30;
+    // never let the panel slide under the home indicator
+    var maxPy = H - safeBottom - 12 - ph;
+    if (py > maxPy) py = Math.max(8, maxPy);
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.25)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 6;
+    rr(px, py, pw, ph, 18);
+    ctx.fillStyle = 'rgba(250,246,232,0.96)';
+    ctx.fill();
+    ctx.restore();
+    rr(px, py, pw, ph, 18);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(60,45,20,0.75)';
+    ctx.stroke();
+
+    var cx = px + pw / 2;
+    outlined('GAME OVER', cx, py + ph * 0.17, S.fontBig * 0.95, '#e0533d');
+
+    ctx.font = '700 ' + Math.round(S.fontBig * 0.45) + 'px ' + FONT;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#7b6a4d';
+    ctx.fillText('SCORE', cx - pw * 0.22, py + ph * 0.38);
+    ctx.fillText('BEST', cx + pw * 0.22, py + ph * 0.38);
+
+    outlined(String(G.score), cx - pw * 0.22, py + ph * 0.52, S.fontBig * 1.15, '#3c3020');
+    outlined(String(G.best), cx + pw * 0.22, py + ph * 0.52, S.fontBig * 1.15, '#c9971f');
+
+    if (G.score >= G.best && G.score > 0) {
+      outlined('NEW BEST!', cx, py + ph * 0.66, S.fontBig * 0.5, '#e0533d');
+    }
+
+    var pulse = 0.6 + 0.4 * Math.sin(G.t * 3.4);
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    outlined('TAP TO RESTART', cx, py + ph * 0.85, S.fontBig * 0.72, '#3c3020');
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.save();
+    if (G.shake > 0) {
+      var m = G.shake * 14;
+      ctx.translate(rand(-m, m), rand(-m, m));
+    }
+
+    drawSky();
+    drawClouds();
+    drawPipes();
+    drawGround();
+    drawBird();
+
+    ctx.restore();
+
+    if (G.flash > 0) {
+      ctx.fillStyle = 'rgba(255,255,255,' + (G.flash * 0.9) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (G.state === 'ready') drawReady();
+    else if (G.state === 'playing') drawScore();
+    else { drawScore(); drawOver(); }
+  }
+
+  // --------------------------------------------------------- test hook
+  // Always-current view of the game for automated checks.
+  window.game = {
+    get state() { return G.state; },
+    get score() { return G.score; },
+    get bird() { return { x: G.bird.x, y: G.bird.y, r: G.bird.r }; },
+    get pipes() {
+      var out = [];
+      for (var i = 0; i < G.pipes.length; i++) {
+        var p = G.pipes[i];
+        out.push({ x: p.x, width: p.width, gapTop: p.gapTop, gapBottom: p.gapBottom });
+      }
+      return out;
+    },
+    get best() { return G.best; }
+  };
+
+  // -------------------------------------------------------------- main loop
+  var FIXED = 1 / 120;         // fixed timestep -> identical physics at any refresh rate
+  var acc = 0, last = null, raf = 0;
+
+  function frame(ts) {
+    raf = requestAnimationFrame(frame);
+    if (last === null) last = ts;
+    var dt = (ts - last) / 1000;
+    last = ts;
+    if (!(dt > 0)) dt = 0;
+    if (dt > 0.25) dt = 0.25;   // tab was hidden / big stall: don't teleport
+
+    // size can change without an explicit event (URL bar collapse, rotation)
+    var rc = cvs.getBoundingClientRect();
+    if (Math.round(rc.width) !== W || Math.round(rc.height) !== H) resize();
+
+    acc += dt;
+    var guard = 0;
+    // epsilon: on a 120 Hz display dt is exactly FIXED, and float error would
+    // otherwise drop a step every other frame (~1.7% slow motion).
+    while (acc + 1e-9 >= FIXED && guard++ < 600) { step(FIXED); acc -= FIXED; }
+    if (acc < 0) acc = 0;
+
+    render();
+  }
+
+  // ------------------------------------------------------------------ input
+  var lastTapAt = -1e9;   // sentinel: never swallow the very first tap
+  function userTap() {
+    var now = performance.now();
+    if (now - lastTapAt < 40) return;    // dedupe touch + pointer for the same tap
+    lastTapAt = now;
+    tap();
+  }
+
+  window.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') return;   // handled by touchstart (deduped anyway)
+    userTap();
+  }, { passive: true });
+
+  window.addEventListener('touchstart', function (e) {
+    if (e.cancelable) e.preventDefault();    // no double-tap zoom, no scroll
+    userTap();
+  }, { passive: false });
+
+  window.addEventListener('mousedown', function (e) {
+    if (e.button !== 0) return;
+    userTap();
+  }, { passive: true });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.key === ' ' || e.code === 'ArrowUp' || e.key === 'Enter') {
+      e.preventDefault();
+      if (!e.repeat) userTap();
+    }
+  });
+
+  window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resize);
+    window.visualViewport.addEventListener('scroll', function () { resize(); });
+  }
+  if (window.ResizeObserver) {
+    new ResizeObserver(resize).observe(document.body);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { last = null; acc = 0; }
+  });
+
+  // ------------------------------------------------------------------ start
+  resize();
+  G.bird.y = readyY();
+  render();
+  raf = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

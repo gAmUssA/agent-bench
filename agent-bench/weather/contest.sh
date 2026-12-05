@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the weather contest for each named setup, one after another, with every other model server stopped.
 #
-#   [TASK=weather|flappy] contest.sh <setup>...        setups: flint, mtplx, inferd, qwen4-3bit, qwen4-4bit (oMLX), sonnet (Claude Code), ember and deepseek (Fireworks API, in pi); the last three need no local server; TASK picks the task directory (default weather)
+#   [TASK=weather|flappy] contest.sh <setup>...        setups: flint, mtplx, inferd, qwen4-3bit, qwen4-4bit and qwen4-oq4e (oMLX), qwen4-ollama, sonnet (Claude Code), ember and deepseek (Fireworks API, in pi); the last three need no local server; TASK picks the task directory (default weather)
 #
 # For each setup: stop all servers, start its server, run run.sh in its own Rex session (weather-<setup>),
 # render the session's screen to a PNG every INTERVAL seconds (default 60), and stop the server when run.sh finishes.
@@ -19,6 +19,7 @@ interval=${INTERVAL:-60}
 
 stop_all() {
   pkill -f omlx-server; pkill -f llama-server; pkill -f "mtplx serve"; "$INFERD_HOME/run.sh" stop >/dev/null 2>&1; rec stop >/dev/null 2>&1
+  ollama ps 2>/dev/null | awk 'NR>1{print $1}' | while read -r m; do ollama stop "$m"; done
   for _ in $(seq 1 30); do pgrep -f "omlx-server|llama-server|mtplx serve|rec serve" >/dev/null || break; sleep 2; done
   sleep 10
 }
@@ -41,6 +42,14 @@ setup_vars() { # sets prov model start health
       prov=omlx model=Qwen4-35B-A3B-${1#qwen4-}-text
       start="pgrep -f omlx-server >/dev/null || open -a oMLX"
       health="curl -sf http://127.0.0.1:8000/v1/models -H 'Authorization: Bearer omlx'" ;;
+    qwen4-oq4e)
+      prov=omlx model=Qwen4-35B-A3B-oQ4e-mtp
+      start="pgrep -f omlx-server >/dev/null || open -a oMLX"
+      health="curl -sf http://127.0.0.1:8000/v1/models -H 'Authorization: Bearer omlx'" ;;
+    qwen4-ollama)
+      prov=ollama model=qwen4:35b-a3b-nvfp4-ctx64k
+      start="ollama list >/dev/null"
+      health="curl -sf http://127.0.0.1:11434/api/tags" ;;
     ember)
       prov=fireworks model=accounts/fireworks/models/ember-1
       start="true"
@@ -53,7 +62,7 @@ setup_vars() { # sets prov model start health
       prov=claude model=claude-sonnet-5-5
       start="true"
       health="true" ;;
-    *) echo "unknown setup '$1'; use flint, mtplx, inferd, qwen4-3bit, qwen4-4bit, sonnet, ember or deepseek" >&2; return 1 ;;
+    *) echo "unknown setup '$1'; use flint, mtplx, inferd, qwen4-3bit, qwen4-4bit, qwen4-oq4e, qwen4-ollama, sonnet, ember or deepseek" >&2; return 1 ;;
   esac
 }
 
