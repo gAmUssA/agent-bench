@@ -1,4 +1,4 @@
-# Weather-app contest: six setups (2026-11-24)
+# Weather-app contest: seven setups (2026-11-24, Qwen4 added 2026-12-05)
 
 The same model (Inkling 2 Mini), the same prompt and the same coding harness (pi), served by three engines: the two fastest
 from the [setup comparison](inkling-2-mini-m5-max-studio) plus inferd, added afterwards. Each one is asked to build a native macOS weather app,
@@ -19,21 +19,21 @@ Runs were sequential: all other servers and harnesses were stopped before each e
 
 ## Results
 
-| | Flint | MTPLX | inferd | Sonnet 5.5 | Ember-1 | DeepSeek V4.1 Flash |
-|---|---|---|---|---|---|---|
-| Model and harness | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Sonnet 5.5, Claude Code | Ember-1, pi | DeepSeek V4.1 Flash, pi |
-| Where it runs | Local (Flint) | Local (MTPLX) | Local (inferd) | Cloud (Anthropic API) | Cloud (Fireworks API) | Cloud (Fireworks API) |
-| Gate | passed | passed | passed | passed | passed | passed |
-| Rounds needed | 3 | 1 | 1 | 1 | 1 | 1 |
-| Wall time | 2750 s (46 min) | 720 s (12 min) | 2007 s (33 min) | 75 s | 175 s (3 min) | 440 s (7 min) |
-| Model turns | 165 | 71 | 107 | 10 | 26 | 57 |
-| Tool calls | 183 | 70 | 107 | 6 | 27 | 68 |
-| Output tokens | 96,846 | 41,220 | 63,030 | 8,694 | 8,499 | 35,784 |
-| Swift code written | 532 lines, 4 files | 846 lines, 6 files | 652 lines | 316 lines, 4 files | 555 lines | 859 lines |
-| **Cost of the run** | **$0** (local) | **$0** (local) | **$0** (local) | **$0.12** | **$0.35** | **$0.08** |
+| | Flint | MTPLX | inferd | Qwen4 4-bit | Sonnet 5.5 | Ember-1 | DeepSeek V4.1 Flash |
+|---|---|---|---|---|---|---|---|
+| Model and harness | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Qwen4-35B-A3B 4-bit, pi | Sonnet 5.5, Claude Code | Ember-1, pi | DeepSeek V4.1 Flash, pi |
+| Where it runs | Local (Flint) | Local (MTPLX) | Local (inferd) | Local (oMLX) | Cloud (Anthropic API) | Cloud (Fireworks API) | Cloud (Fireworks API) |
+| Gate | passed | passed | passed | passed | passed | passed | passed |
+| Rounds needed | 3 | 1 | 1 | 2 | 1 | 1 | 1 |
+| Wall time | 2750 s (46 min) | 720 s (12 min) | 2007 s (33 min) | 652 s (11 min) | 75 s | 175 s (3 min) | 440 s (7 min) |
+| Model turns | 165 | 71 | 107 | 16 | 10 | 26 | 57 |
+| Tool calls | 183 | 70 | 107 | 16 | 6 | 27 | 68 |
+| Output tokens | 96,846 | 41,220 | 63,030 | 61,597 | 8,694 | 8,499 | 35,784 |
+| Swift code written | 532 lines, 4 files | 846 lines, 6 files | 652 lines | 521 lines, 3 files | 316 lines, 4 files | 555 lines | 859 lines |
+| **Cost of the run** | **$0** (local) | **$0** (local) | **$0** (local) | **$0** (local) | **$0.12** | **$0.35** | **$0.08** |
 
 Flint's first round ended with a window that showed one weekday name, its second with four. The gate's message named the
-miss, and round 3 fixed it. Every other setup passed on the first round.
+miss, and round 3 fixed it. Qwen4 4-bit's first round ended with no `Package.swift` in the project, and round 2 produced the package and passed. Every other setup passed on the first round.
 
 ## Cost
 
@@ -45,12 +45,13 @@ Local runs cost nothing in API fees; the electricity the Mac used is not counted
 <figure><img src="../assets/weather/flint.png" alt="Weather app built with Flint: search field, Berlin 3 degrees overcast, four stat tiles, seven forecast rows" loading="lazy"><figcaption>Flint: functional, plain, gray background.</figcaption></figure>
 <figure><img src="../assets/weather/mtplx.png" alt="Weather app built with MTPLX: header, hero card with Berlin 3 degrees, three stat tiles, seven forecast rows with temperature range bars" loading="lazy"><figcaption>MTPLX: header, hero card, range bars.</figcaption></figure>
 <figure><img src="../assets/weather/inferd.png" alt="Weather app built with inferd: search field, Berlin 5 degrees overcast on a blue hero card, three stat tiles, seven forecast rows with range bars" loading="lazy"><figcaption>inferd: blue hero card, range bars.</figcaption></figure>
+<figure><img src="../assets/weather/qwen4-4bit.png" alt="Weather app built with Qwen4 4-bit: search field, Berlin minus 1 degrees overcast, wind and humidity, seven forecast rows with high and low temperatures and no range bars" loading="lazy"><figcaption>Qwen4 4-bit: plain, no range bars, weather icons missing in most rows.</figcaption></figure>
 <figure><img src="../assets/weather/sonnet.png" alt="Weather app built with Sonnet 5.5: search field, Berlin 3 degrees overcast on a glass card, seven forecast rows with conditions" loading="lazy"><figcaption>Sonnet 5.5: glass cards, conditions per day.</figcaption></figure>
 <figure><img src="../assets/weather/ember.png" alt="Weather app built with Ember-1: Berlin 3 degrees overcast with a seven-day list and temperature range bars" loading="lazy"><figcaption>Ember-1: compact list with range bars.</figcaption></figure>
 <figure><img src="../assets/weather/deepseek.png" alt="Weather app built with DeepSeek V4.1 Flash: header, hero card with Berlin 3 degrees, three stat tiles, seven-day forecast cards with conditions" loading="lazy"><figcaption>DeepSeek V4.1 Flash: hero card and day cards.</figcaption></figure>
 </div>
 
-Five show Berlin at 3 °C; inferd ran later the same day and shows 5 °C. Each matched Open-Meteo at its own gate time. I did not exercise the city search in any of the apps:
+Five show Berlin at 3 °C; inferd ran later the same day and shows 5 °C, and Qwen4 4-bit ran days later and shows −1 °C. Each matched Open-Meteo at its own gate time. I did not exercise the city search in any of the apps:
 driving it needs UI scripting, which was not enabled. The gate checks only the default view, so treat search as unverified.
 
 ## Supervisor log, Flint
@@ -73,6 +74,10 @@ driving it needs UI scripting, which was not enabled. The gate checks only the d
 The same setups (inferd included) also built a mobile [Flappy Bird game](flappy-bird-contest), with playable pages.
 
 ## Caveats
+
+- Qwen4 (Qwen4-35B-A3B, 4-bit text build) is a different model from the Inkling rows, served by oMLX 0.8.5, so it is a model result, not an engine comparison. Its first weather attempt was thrown away: the oMLX server dropped out after round 1 and the other 11 rounds exited at once with no output. The row is the rerun.
+- Qwen4 3-bit (24 GB) failed this contest twice, at output caps of 16k and 32k: 12 rounds each (2142 s and 8137 s) and the gate never found a `Package.swift`. It is not in the table. I did not establish whether the cause is the quantisation or oMLX's tool-call handling.
+- The oMLX memory ceiling was raised for these runs (custom 44 GB), and the `oQ4e-mtp` build was not tested because it needs `trust_remote_code`.
 
 - inferd ran after the others, with its own settings (2 agents, 64k context, DFlash2 drafter), and I did not compare swap use with the earlier runs, so its time against MTPLX is not a clean engine comparison.
 - One run per engine. Model runs vary; three or more runs are needed before ranking anyone on this.

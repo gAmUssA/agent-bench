@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the weather contest for each named setup, one after another, with every other model server stopped.
 #
-#   [TASK=weather|flappy] contest.sh <setup>...        setups: flint, mtplx, inferd, sonnet (Claude Code), ember and deepseek (Fireworks API, in pi); the last three need no local server; TASK picks the task directory (default weather)
+#   [TASK=weather|flappy] contest.sh <setup>...        setups: flint, mtplx, inferd, qwen4-3bit, qwen4-4bit (oMLX), sonnet (Claude Code), ember and deepseek (Fireworks API, in pi); the last three need no local server; TASK picks the task directory (default weather)
 #
 # For each setup: stop all servers, start its server, run run.sh in its own Rex session (weather-<setup>),
 # render the session's screen to a PNG every INTERVAL seconds (default 60), and stop the server when run.sh finishes.
@@ -37,6 +37,10 @@ setup_vars() { # sets prov model start health
       prov=inferd model=inkling-2-mini
       start="PY=$HOME/.cache/agent-bench/inferd/venv/bin/python INFERD_MODELS=$HOME/.cache/agent-bench/inferd/models $INFERD_HOME/run.sh start --model inkling --agents 2 --context 65536"
       health="curl -sf http://127.0.0.1:8300/v1/models" ;;
+    qwen4-3bit|qwen4-4bit)
+      prov=omlx model=Qwen4-35B-A3B-${1#qwen4-}-text
+      start="pgrep -f omlx-server >/dev/null || open -a oMLX"
+      health="curl -sf http://127.0.0.1:8000/v1/models -H 'Authorization: Bearer omlx'" ;;
     ember)
       prov=fireworks model=accounts/fireworks/models/ember-1
       start="true"
@@ -49,7 +53,7 @@ setup_vars() { # sets prov model start health
       prov=claude model=claude-sonnet-5-5
       start="true"
       health="true" ;;
-    *) echo "unknown setup '$1'; use flint, mtplx, inferd, sonnet, ember or deepseek" >&2; return 1 ;;
+    *) echo "unknown setup '$1'; use flint, mtplx, inferd, qwen4-3bit, qwen4-4bit, sonnet, ember or deepseek" >&2; return 1 ;;
   esac
 }
 

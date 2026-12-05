@@ -1,4 +1,4 @@
-# Flappy Bird contest: six setups (2026-11-24)
+# Flappy Bird contest: seven setups (2026-11-24, Qwen4 added 2026-12-05)
 
 Each setup is asked to build a Flappy Bird game for phones as one `index.html`, from the same prompt, by itself, with
 nothing else running. Flint, MTPLX and inferd serve Inkling 2 Mini locally and run in pi, as in the
@@ -18,19 +18,20 @@ animating frame, game over when left alone, a tap that restarts, and a simple bo
 
 ## Results
 
-| | Flint | MTPLX | inferd | Sonnet 5.5 | Ember-1 | DeepSeek V4.1 Flash |
-|---|---|---|---|---|---|---|
-| Model and harness | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Sonnet 5.5, Claude Code | Ember-1, pi | DeepSeek V4.1 Flash, pi |
-| Where it runs | Local (Flint) | Local (MTPLX) | Local (inferd) | Cloud (Anthropic API) | Cloud (Fireworks API) | Cloud (Fireworks API) |
-| Gate | passed | passed | passed | passed | passed | passed |
-| Rounds needed | 1 | 1 | 1 | 1 | 1 | 1 |
-| Wall time | 255 s (4 min) | 458 s (8 min) | 783 s (13 min) | 106 s | 77 s | 312 s (5 min) |
-| Model turns | 14 | 16 | 20 | 6 | 5 | 20 |
-| Tool calls | 14 | 15 | 19 | 2 | 4 | 19 |
-| Output tokens | 26,529 | 23,896 | 24,709 | 19,088 | 6,192 | 49,923 |
-| index.html | 408 lines | 504 lines | 697 lines | 348 lines | 489 lines | 697 lines |
-| **Cost of the run** | **$0** (local) | **$0** (local) | **$0** (local) | **$0.18** | **$0.13** | **$0.09** |
+| | Flint | MTPLX | inferd | Qwen4 4-bit | Sonnet 5.5 | Ember-1 | DeepSeek V4.1 Flash |
+|---|---|---|---|---|---|---|---|
+| Model and harness | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Inkling 2 Mini, pi | Qwen4-35B-A3B 4-bit, pi | Sonnet 5.5, Claude Code | Ember-1, pi | DeepSeek V4.1 Flash, pi |
+| Where it runs | Local (Flint) | Local (MTPLX) | Local (inferd) | Local (oMLX) | Cloud (Anthropic API) | Cloud (Fireworks API) | Cloud (Fireworks API) |
+| Gate | passed | passed | passed | passed | passed | passed | passed |
+| Rounds needed | 1 | 1 | 1 | 2 | 1 | 1 | 1 |
+| Wall time | 255 s (4 min) | 458 s (8 min) | 783 s (13 min) | 2492 s (42 min) | 106 s | 77 s | 312 s (5 min) |
+| Model turns | 14 | 16 | 20 | 49 | 6 | 5 | 20 |
+| Tool calls | 14 | 15 | 19 | 47 | 2 | 4 | 19 |
+| Output tokens | 26,529 | 23,896 | 24,709 | 245,585 | 19,088 | 6,192 | 49,923 |
+| index.html | 408 lines | 504 lines | 697 lines | 652 lines | 348 lines | 489 lines | 697 lines |
+| **Cost of the run** | **$0** (local) | **$0** (local) | **$0** (local) | **$0** (local) | **$0.18** | **$0.13** | **$0.09** |
 
+Qwen4 4-bit needed two rounds: its first page drew no bird where `window.game.bird` said it was, and the gate's message sent it back to fix that.
 Turns and tool calls are counted from each harness's own session log, so they are comparable in size, not exactly in meaning.
 These are Flint's second run. Its first run (2 rounds, 605 s) passed an earlier gate while drawing only sky and clouds, so the gate was tightened to require a visible bird and Flint was rerun. The first run's page is kept in the repository history, not hosted.
 
@@ -40,9 +41,9 @@ Local runs cost nothing in API fees; electricity is not counted. Sonnet 5.5's fi
 
 ## Play them
 
-The six games, exactly as each model wrote them, with no edits. Open them on a phone:
+The seven games, exactly as each model wrote them, with no edits. Open them on a phone:
 [Flint](../demos/flappy/flint/), [MTPLX](../demos/flappy/mtplx/), [inferd](../demos/flappy/inferd/),
-[Sonnet 5.5](../demos/flappy/sonnet/), [Ember-1](../demos/flappy/ember/) and [DeepSeek V4.1 Flash](../demos/flappy/deepseek/).
+[Qwen4 4-bit](../demos/flappy/qwen4-4bit/), [Sonnet 5.5](../demos/flappy/sonnet/), [Ember-1](../demos/flappy/ember/) and [DeepSeek V4.1 Flash](../demos/flappy/deepseek/).
 
 ## What each one built
 
@@ -59,6 +60,10 @@ Each strip shows the ready screen, a frame during play and the game-over screen,
 **inferd**:
 
 ![inferd's game: title with bird on the ready screen, a pipe during play, a game-over card with score and best](../assets/flappy/inferd.png)
+
+**Qwen4 4-bit** (ready screen, the frame after the bot's run ended at a score of 24, restart state):
+
+![Qwen4 4-bit's game: title and bird on the ready screen, pipes with caps and a game-over card showing a new best of 24, a restart state](../assets/flappy/qwen4-4bit.png)
 
 **Sonnet 5.5**:
 
@@ -79,15 +84,18 @@ My reading of the screenshots:
 - **inferd:** complete and close to MTPLX in look: sun, clouds, pipes with caps, striped ground, a title and a game-over card. The ready-screen bird sits on the title and the card is semi-transparent, so a pipe shows through it.
 - **Ember-1:** complete and tidy, with a sun, clouds, a game-over card and a restart prompt. The card overlaps a pipe, and the ground and bird are plain.
 - **DeepSeek V4.1 Flash:** the most designed of the cloud runs: a big title, a glassy score panel and a sun glow. The panel is semi-transparent and a pipe shows through it.
+- **Qwen4 4-bit:** complete and clean: sun, clouds, bird, shaded pipes with caps, striped ground, a titled ready screen and a score card with a new-best marker. The overlay text is faint on the dark game-over tint.
 - **Sonnet 5.5:** the most polished (hills, striped ground, score card). One flaw: a pipe's cap sits offset from its body.
 
-None of the six was played by a person; the games were judged from gate screenshots and the bot.
+None of the seven was played by a person; the games were judged from gate screenshots and the bot.
 
 ## Other contest
 
 The same setups also built a native macOS app in the [weather-app contest](weather-app-contest).
 
 ## Caveats
+
+- Qwen4 is a different model from the Inkling rows, served by oMLX 0.8.5. Qwen4 3-bit failed this contest at output caps of 16k and 32k (12 rounds each; the last gate failure was a canvas that did not fill the phone screen) and is not in the table. It used 245,585 output tokens in 42 minutes, the most of any setup here.
 
 - One run per setup. Three or more runs are needed before ranking anyone.
 - The gate is a floor, not a grade. It now checks that the bird is drawn where the hook says, but it cannot judge looks or feel. MTPLX and Sonnet were rechecked against the tightened gate and still pass.
