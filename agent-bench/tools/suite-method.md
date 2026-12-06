@@ -12,3 +12,7 @@
 - **One invalid repetition was discarded and rerun.** MTPLX's first attempt at repetition 2 failed in seconds on every task because its server had been starved of memory by a leftover engine process; those runs measure the setup, not the model, and were repeated.
 - **Small samples.** Three repetitions per cell at most, one machine, one night. A median over three runs shows a pattern, not a ranking with error bars.
 - **The tasks are small.** They show whether an unattended local agent can finish bounded work, not how it behaves on a large codebase.
+
+## Splash with Flint 1.1 was disqualified
+
+Splash serving Flint 1.1 Q4_K_XL ran repetitions 1 and 2 of the first tests and was then dropped as impractical: repeated 45-minute round timeouts, 7-round runs on Flappy Bird and weather, and the slowest wall-clock of all five setups. It was excluded from the hard tasks and the decode-speed stage, and its repetition 2 Benford with Rust backend run was stopped unfinished. Its rows stay in the tables, labelled, for the record.

@@ -24,7 +24,6 @@ DEFAULT_SETUPS=(
   "inkling-oq4e|omlx|Inkling-2-Mini-oQ4e-mtp|inkling-oq4e"
   "mtplx-inkling|mtplx|mtplx-inkling-2-mini-bare-speed|mtplx"
   "flint11-rec|rec|flint|flint11-rec"
-  "flint11-splash|splash|flint11-splash|flint11-splash"
 )
 if [ -n "${SETUPS:-}" ]; then read -r -a ROWS <<<"$SETUPS"; else ROWS=("${DEFAULT_SETUPS[@]}"); fi
 
