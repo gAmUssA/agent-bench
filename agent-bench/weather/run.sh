@@ -102,7 +102,11 @@ while :; do
   fi
   say "round $round: harness exited $? ($(wc -c <"$root/out/round-$round.txt" | tr -d ' ') bytes of output)"
 
-  if failure=$("$task/gate.sh" "$root/app" "$root/out" 2>&1); then
+  gate_rc=0
+  failure=$("$task/gate.sh" "$root/app" "$root/out" 2>&1) || gate_rc=$?
+  # The gate has taken its screenshots; the agent's app must not keep running (one per round piles up).
+  if pgrep -f '\.build/release/WeatherApp' >/dev/null; then pkill -f '\.build/release/WeatherApp'; fi
+  if [ "$gate_rc" -eq 0 ]; then
     say "$failure"
     cp "$root/out/gate.png" "$root/out/final.png" 2>/dev/null || cp "$root/out/bot.png" "$root/out/final.png" 2>/dev/null
     finish passed; exit $?
