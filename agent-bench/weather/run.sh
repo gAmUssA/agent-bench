@@ -70,8 +70,27 @@ while :; do
   else
     nudge=$(<"$task/nudge.txt"); prompt=${nudge//\{\{FAILURE\}\}/$failure}; cont=(-c)
   fi
-  say "round $round: $([ "$prov" = claude ] && echo claude -p || echo pi -p) (timeout ${round_timeout}s)"
-  if [ "$prov" = claude ]; then
+  say "round $round: $([ "$prov" = claude ] && echo claude -p || { [ "$prov" = junie ] && echo junie || echo pi -p; }) (timeout ${round_timeout}s)"
+  if [ "$prov" = junie ]; then
+    # Junie refuses headless runs on locally served models: drive the interactive CLI in a Rex block.
+    # --prompt submits the task, --brave always allows tools, --resume continues the earlier session.
+    jres=(); [ "$round" -gt 1 ] && jres=(--resume)
+    blk=$(cd "$root/app" && rex run --focus=false --split=below --ratio 40 --keep-open -- \
+        junie --brave "${jres[@]}" --model "custom:$model" --project "$root/app" --trust-project \
+        --skip-update-check --prompt "$prompt" </dev/null | sed -n 's/^block://p')
+    jdeadline=$((SECONDS + round_timeout)); jrc=0
+    if [ -z "$blk" ]; then jrc=1; else
+      while :; do
+        scr=$(rex capture -b "$blk" 2>/dev/null) || { jrc=1; break; }
+        grep -q 'TASK RESULT' <<<"$scr" && break
+        [ "$SECONDS" -gt "$jdeadline" ] && { jrc=124; break; }
+        sleep 5
+      done
+      printf '%s\n' "${scr:-}" >"$root/out/round-$round.txt"
+      rex block close "$blk" >/dev/null 2>&1 || say "warning: could not close Rex block $blk"
+    fi
+    (exit "$jrc")
+  elif [ "$prov" = claude ]; then
     # Claude Code with only project settings: no user CLAUDE.md, hooks, skills or MCP servers, like pi's bare flags.
     (cd "$root/app" && timeout "$round_timeout" claude -p "${cont[@]}" --model "$model" \
         --allowedTools "Bash Edit Write Read Glob Grep" --setting-sources project \

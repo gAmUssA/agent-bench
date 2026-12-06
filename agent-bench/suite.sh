@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Full suite for several local setups, round-robin by repetition so that stopping early still leaves a balanced sample:
+# agent bench ledger (pi), then the weather, flappy, benford and benford-rust contests. Ollama is not used:
+# engines are Splash, oMLX, MTPLX (Inkling baseline) and rec (Flint 1.1, needs rec >= 0.1.3).
+#
+#   suite.sh [reps]            default 3; SETUPS="name|provider|model|contest-setup ..." overrides the list
+#
+# Starts only after the Junie run (junie-bench.sh) has finished, so the two never share the GPU: it waits for
+# "all repetitions finished" in ~/.cache/agent-bench/junie/status.log unless SKIP_WAIT=1.
+# Results land under $SUITE (default ~/.cache/agent-bench/suite); status.log says what ran and how it ended.
+# A step that fails is logged and the run continues. No new step starts after DEADLINE_SECS (default 20 h).
+set -uo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+SUITE="${SUITE:-$HOME/.cache/agent-bench/suite}"; ROOT="$HOME/.cache/agent-bench"
+REPS="${1:-3}"; DEADLINE_SECS="${DEADLINE_SECS:-72000}"; START=$(date +%s)
+TASKS="${TASKS:-weather flappy benford benford-rust}"
+mkdir -p "$SUITE/ab"; LOG="$SUITE/status.log"
+log() { echo "$(date '+%m-%d %H:%M:%S') $*" | tee -a "$LOG"; }
+late() { [ $(( $(date +%s) - START )) -gt "$DEADLINE_SECS" ]; }
+
+# name | provider | model | contest setup
+DEFAULT_SETUPS=(
+  "splash-qwen4|splash|qwen4-splash|splash-qwen4"
+  "qwen4-oq4e|omlx|Qwen4-35B-A3B-oQ4e-mtp|qwen4-oq4e"
+  "splash-inkling|splash|inkling-splash|splash-inkling"
+  "inkling-oq4e|omlx|Inkling-2-Mini-oQ4e-mtp|inkling-oq4e"
+  "mtplx-inkling|mtplx|mtplx-inkling-2-mini-bare-speed|mtplx"
+  "flint11-rec|rec|flint|flint11-rec"
+)
+if [ -n "${SETUPS:-}" ]; then read -r -a ROWS <<<"$SETUPS"; else ROWS=("${DEFAULT_SETUPS[@]}"); fi
+
+stop_all() {  # one engine at a time: nothing else may hold GPU memory
+  pkill -f "splash serve"; pkill -f "mtplx serve"; pkill -f omlx-server; rec stop >/dev/null 2>&1
+  ollama ps 2>/dev/null | awk 'NR>1{print $1}' | while read -r m; do ollama stop "$m" >/dev/null 2>&1; done
+  sleep 5; return 0
+}
+# use_engine <contest-setup>: stop everything, start that setup's server, wait until it answers (0) or give up (1)
+use_engine() {
+  local start health v
+  case $1 in
+    splash-qwen4)   start="nohup splash serve --model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --served-model-name qwen4-splash --port 8100 --max-context 65536"
+                    health="curl -sf http://127.0.0.1:8100/v1/models" ;;
+    splash-inkling) start="nohup splash serve --model unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_XL --served-model-name inkling-splash --port 8100 --max-context 65536"
+                    health="curl -sf http://127.0.0.1:8100/v1/models" ;;
+    qwen4-oq4e|inkling-oq4e) start="open -a oMLX"
+                    health="curl -sf http://127.0.0.1:8000/v1/models -H 'Authorization: Bearer omlx'" ;;
+    mtplx)          start="nohup mtplx serve --model Youssofal/Inkling-2-Mini-MTPLX-Bare-Speed --model-search-dir /Volumes/StudioStack/models/huggingface/hub --port 8001"
+                    health="curl -sf http://127.0.0.1:8001/v1/models" ;;
+    flint11-rec)    v=$(rec --version 2>/dev/null | awk '{print $NF}')
+                    [ "$(printf '%s\n0.1.3\n' "$v" | sort -V | head -1)" = 0.1.3 ] || { log "rec $v cannot run Flint 1.1; run rec update"; return 1; }
+                    start="zsh -c 'source ~/projects/dotfiles/zsh_custom/flint.zsh; flint-serve'"
+                    health="rec status | jq -e .ready" ;;
+    *) log "unknown setup $1"; return 1 ;;
+  esac
+  stop_all
+  bash -c "$start" >"$SUITE/engine-$1.log" 2>&1 &
+  for _ in $(seq 1 240); do bash -c "$health" >/dev/null 2>&1 && return 0; sleep 5; done
+  log "$1: server not ready after 20 min; see $SUITE/engine-$1.log"; return 1
+}
+archive_contest() {  # keep a finished contest dir as <setup>-repN, so the next run starts clean
+  local task=$1 setup=$2 rep=$3
+  [ -d "$ROOT/$task/$setup" ] && mv "$ROOT/$task/$setup" "$ROOT/$task/$setup-rep$rep"
+}
+
+if [ -z "${SKIP_WAIT:-}" ]; then
+  log "waiting for the Junie run to finish"
+  until grep -qE 'all repetitions finished|deadline reached' "$ROOT/junie/status.log" 2>/dev/null; do sleep 120; done
+fi
+
+for rep in $(seq 1 "$REPS"); do
+  for row in "${ROWS[@]}"; do
+    IFS='|' read -r name prov model setup <<<"$row"
+    late && { log "deadline reached before $name rep$rep; stopping"; exit 0; }
+    log "=== $name rep$rep ($prov/$model)"
+    use_engine "$setup" || { log "$name rep$rep: skipped, engine not ready"; continue; }
+    log "$name rep$rep: ledger start"
+    AGENT_BENCH_OUT="$SUITE/ab/$name-rep$rep" AGENT_BENCH_REPORT="$SUITE/ab/$name-rep$rep.md" \
+      bash "$HERE/agent-bench.sh" -h pi -t ledger -p "$prov" "$model" > "$SUITE/ab/$name-rep$rep.log" 2>&1; log "$name rep$rep: ledger exit $?"
+    for task in $TASKS; do
+      late && { log "deadline reached before $name $task rep$rep; stopping"; exit 0; }
+      [ -d "$ROOT/$task/$setup" ] && mv "$ROOT/$task/$setup" "$ROOT/$task/$setup-prior-$(date +%s)"
+      log "$name rep$rep: $task contest start"
+      TASK=$task bash "$HERE/weather/contest.sh" "$setup" > "$SUITE/$task-$name-rep$rep.log" 2>&1; log "$name rep$rep: $task contest exit $?"
+      archive_contest "$task" "$setup" "$rep"
+    done
+  done
+done
+log "all repetitions finished"
