@@ -1,0 +1,41 @@
+Build a Benford's law visualizer with a Rust backend in the current directory. It is a desktop-first tool for checking whether a
+list of numbers follows Benford's law (the first significant digit d appears with probability log10(1 + 1/d)). The Rust server
+does all of the counting and statistics; the page only sends text and draws what comes back.
+
+Layout:
+- backend/   a Cargo project (backend/Cargo.toml). Use only the Rust standard library: no external crates, there is no network.
+  It must build with `cargo build --release --offline --manifest-path backend/Cargo.toml`.
+- index.html at the project root, one self-contained file with inline CSS and JavaScript, no external requests.
+
+The server:
+- Run it from the project root with `cargo run --release --offline --manifest-path backend/Cargo.toml`. It listens on
+  127.0.0.1 at the port in the PORT environment variable (default 8080) and handles requests concurrently.
+- GET /  returns ./index.html (the file in the directory the server was started in) as text/html.
+- POST /api/analyze  takes the numbers as a plain-text body and returns application/json (the body can be several megabytes
+  and must be analyzed in well under a second per million numbers):
+    { "n", "skipped", "counts": [c1..c9], "freq": [f1..f9], "expected": [e1..e9], "chi2", "mad", "level" }
+- Parsing: split the text on whitespace, commas and semicolons. A token counts when it is a plain decimal number: an optional
+  sign, digits with an optional decimal point (".5" and "5." are fine), and an optional exponent ("1.5e3", "4.2E+2"). The
+  first significant digit is the first non-zero digit of the mantissa, so 0.0042 -> 4, -37 -> 3, 1.5e3 -> 1, and
+  99999999999999999999 -> 9. Zero ("0", "0.000") and anything that is not a number ("abc", "NaN") is skipped, not counted;
+  "skipped" is how many tokens were left out.
+- Statistics, for the n counted numbers, counts c1..c9, f_d = c_d / n and expected e_d = log10(1 + 1/d):
+    chi2 = sum over d of (c_d - n*e_d)^2 / (n*e_d)
+    mad  = the mean over the nine digits of |f_d - e_d|
+    level, from mad: below 0.006 "close", below 0.012 "acceptable", below 0.015 "marginal", otherwise "nonconforming".
+  With n = 0 answer 200 with zero counts and freq, and chi2, mad and level null.
+
+The page, with exactly these ids:
+    #data             a textarea where the user pastes numbers
+    #analyze          a button that POSTs the text of #data to /api/analyze
+    #sample-benford   a button that fills #data with at least 2000 numbers that follow Benford's law, then analyzes them
+    #sample-uniform   a button that fills #data with at least 2000 numbers drawn uniformly from 1..9999, then analyzes them
+    #chart            a canvas (or svg), at least 400 px wide and 200 px tall: nine bars of the observed frequency with
+                      the expected Benford curve or markers over them, labelled digits 1-9 and a percentage axis
+    #n, #chi2, #mad   the counted numbers and the two statistics as returned by the server
+    #verdict          the verdict in words, with the server's level in a data-level attribute (data-level="close")
+  The page must not compute the statistics itself. Keep `window.benford` equal to the latest server response with one extra
+  field, source: "rust". An automated check reads it, calls the API directly and loads the page from the running server.
+- Polish: a clean, readable layout, a chart that is sharp on high-DPI screens, and no console errors.
+
+Do not stop to ask questions. When you think it is done, build and run it yourself, then finish with a one-paragraph summary.

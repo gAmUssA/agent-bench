@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benford's law visualizer</title>
+<style>
+body{font:15px system-ui,sans-serif;margin:0 auto;padding:20px;max-width:920px;color:#1c2330}
+textarea{width:100%;height:110px;box-sizing:border-box;font:13px ui-monospace,monospace}
+button{padding:6px 12px;margin-right:6px}
+#chart{width:100%;height:340px;display:block;margin-top:12px}
+.stats span{margin-right:18px}
+#verdict{padding:2px 8px;border-radius:4px;background:#e8eef7}
+</style></head><body>
+<h1>Benford's law visualizer</h1>
+<textarea id="data" placeholder="Paste numbers separated by spaces, commas or lines"></textarea>
+<p><button id="analyze">Analyze</button><button id="sample-benford">Benford sample</button><button id="sample-uniform">Uniform sample</button></p>
+<p class="stats"><span>n <b id="n"></b></span><span>chi&sup2; <b id="chi2"></b></span><span>MAD <b id="mad"></b></span><span id="verdict" data-level=""></span></p>
+<canvas id="chart"></canvas>
+<script>
+const NUM = /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/;
+const EXP = [1,2,3,4,5,6,7,8,9].map(d => Math.log10(1 + 1 / d));
+function analyze(text) {
+  const counts = Array(9).fill(0); let skipped = 0;
+  for (const tok of text.trim().split(/[\s,;]+/)) {
+    if (!tok) continue;
+    let digit = 0;
+    if (NUM.test(tok)) { const m = tok.replace(/^[+-]/, '').split(/[eE]/)[0].match(/[1-9]/); if (m) digit = +m[0]; }
+    if (digit) counts[digit - 1]++; else skipped++;
+  }
+  const n = counts.reduce((a, b) => a + b, 0);
+  if (!n) return { n, skipped, counts, freq: counts.map(() => 0), expected: EXP, chi2: null, mad: null, level: null };
+  const freq = counts.map(c => c / n);
+  const mad = freq.reduce((s, f, i) => s + Math.abs(f - EXP[i]), 0) / 9;
+  const chi2 = counts.reduce((s, c, i) => s + (c - n * EXP[i]) ** 2 / (n * EXP[i]), 0);
+  const level = mad < 0.006 ? 'close' : mad < 0.012 ? 'acceptable' : mad < 0.015 ? 'marginal' : 'nonconforming';
+  return { n, skipped, counts, freq, expected: EXP, chi2, mad, level };
+}
+function draw(r) {
+  const c = document.getElementById('chart'), dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+  const L = 48, B = 28, T = 12, pw = w - L - 12, ph = h - B - T, max = 0.4;
+  g.font = '12px system-ui'; g.fillStyle = '#566'; g.strokeStyle = '#dde'; g.textAlign = 'right';
+  for (let p = 0; p <= max + 1e-9; p += 0.1) { const y = T + ph * (1 - p / max); g.beginPath(); g.moveTo(L, y); g.lineTo(w - 12, y); g.stroke(); g.fillText(Math.round(p * 100) + '%', L - 6, y + 4); }
+  g.textAlign = 'center';
+  r.freq.forEach((f, i) => {
+    const x = L + pw * (i + 0.15) / 9, bw = pw * 0.7 / 9, y = T + ph * (1 - f / max);
+    g.fillStyle = '#4a7bd0'; g.fillRect(x, y, bw, T + ph - y);
+    g.fillStyle = '#566'; g.fillText(String(i + 1), x + bw / 2, h - 8);
+  });
+  g.strokeStyle = '#e0602a'; g.lineWidth = 2; g.beginPath();
+  r.expected.forEach((e, i) => { const x = L + pw * (i + 0.5) / 9, y = T + ph * (1 - e / max); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+  g.stroke();
+  r.expected.forEach((e, i) => { g.fillStyle = '#e0602a'; g.beginPath(); g.arc(L + pw * (i + 0.5) / 9, T + ph * (1 - e / max), 4, 0, 7); g.fill(); });
+}
+function show(r) {
+  window.benford = r;
+  document.getElementById('n').textContent = r.n;
+  document.getElementById('chi2').textContent = r.chi2 === null ? '-' : r.chi2.toFixed(2);
+  document.getElementById('mad').textContent = r.mad === null ? '-' : r.mad.toFixed(4);
+  const v = document.getElementById('verdict');
+  v.dataset.level = r.level || '';
+  v.textContent = r.level ? (r.level === 'nonconforming' ? 'Does not follow Benford’s law' : 'Follows Benford’s law (' + r.level + ')') : 'No numbers to analyze';
+  draw(r);
+}
+const run = () => show(analyze(document.getElementById('data').value));
+document.getElementById('analyze').onclick = run;
+document.getElementById('sample-benford').onclick = () => { document.getElementById('data').value = Array.from({ length: 5000 }, () => Math.floor(10 ** (Math.random() * 6))).join('\n'); run(); };
+document.getElementById('sample-uniform').onclick = () => { document.getElementById('data').value = Array.from({ length: 5000 }, () => 1 + Math.floor(Math.random() * 9999)).join('\n'); run(); };
+if (!location.search.includes('mode=blank')) run(); else { delete window.benford; document.body.innerHTML = '<p>blank</p>'; }
+</script></body></html>

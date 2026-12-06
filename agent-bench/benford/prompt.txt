@@ -1,0 +1,31 @@
+Build a Benford's law visualizer as a single file, index.html, in the current directory. It is a desktop-first tool for
+checking whether a list of numbers follows Benford's law (the first significant digit d appears with probability
+log10(1 + 1/d)).
+
+Requirements:
+- One self-contained index.html: inline CSS and JavaScript, no external requests (no CDN, no web fonts, no images by URL).
+  Draw the chart with canvas or inline SVG. No build step; it must work when opened straight from disk.
+- Controls, with exactly these ids:
+    #data             a textarea where the user pastes numbers
+    #analyze          a button that analyzes the text in #data
+    #sample-benford   a button that fills #data with at least 2000 numbers that follow Benford's law, then analyzes them
+    #sample-uniform   a button that fills #data with at least 2000 numbers drawn uniformly from 1..9999, then analyzes them
+- Parsing: split the text on whitespace, commas and semicolons. A token counts when it is a plain decimal number: an optional
+  sign, digits with an optional decimal point (".5" and "5." are fine), and an optional exponent ("1.5e3", "4.2E+2"). The
+  first significant digit is the first non-zero digit of the mantissa, so 0.0042 -> 4, -37 -> 3, 1.5e3 -> 1, and
+  99999999999999999999 -> 9. Zero ("0", "0.000") and anything that is not a number ("abc", "NaN") is skipped, not counted.
+- Statistics, for the n counted numbers, with counts c1..c9, observed frequencies f_d = c_d / n and expected e_d = log10(1 + 1/d):
+    chi2 = sum over d of (c_d - n*e_d)^2 / (n*e_d)
+    mad  = the mean over the nine digits of |f_d - e_d|
+    level, from mad: below 0.006 "close", below 0.012 "acceptable", below 0.015 "marginal", otherwise "nonconforming".
+  With n = 0 show a short message instead, and set chi2, mad and level to null.
+- Show the result: a bar chart in a canvas (or svg) with id #chart, at least 400 px wide and 200 px tall, with nine bars of the
+  observed frequency and the expected Benford curve or markers over them, labelled digits 1-9 and a percentage axis. Show the
+  numbers in #n (counted), #chi2 and #mad, and a verdict in #verdict that carries the level in a data-level attribute
+  (data-level="close") and says it in words.
+- Test hook: keep `window.benford` equal to the latest analysis, as an object
+    { n, skipped, counts: [c1..c9], freq: [f1..f9], expected: [e1..e9], chi2, mad, level }
+  where skipped is how many tokens were left out. An automated check reads it and compares it to its own calculation.
+- Polish: a clean, readable layout, a chart that is sharp on high-DPI screens, and no console errors.
+
+Do not stop to ask questions. When you think it is done, walk through each requirement above, then finish with a one-paragraph summary.
