@@ -29,10 +29,10 @@ DEFAULT_SETUPS=(
 if [ -n "${SETUPS:-}" ]; then read -r -a ROWS <<<"$SETUPS"; else ROWS=("${DEFAULT_SETUPS[@]}"); fi
 
 stop_all() {  # one engine at a time: nothing else may hold GPU memory
-  pkill -f "splash serve"; pkill -f "mtplx serve"; pkill -f omlx-server; rec stop >/dev/null 2>&1
+  pkill -f "splash serve"; pkill -f "mtplx serve"; osascript -e 'quit app "oMLX"' >/dev/null 2>&1; pkill -f omlx-server; rec stop >/dev/null 2>&1
   ollama ps 2>/dev/null | awk 'NR>1{print $1}' | while read -r m; do ollama stop "$m" >/dev/null 2>&1; done
-  local i; for i in $(seq 1 30); do pgrep -f "splash serve|libexec/engine/splash|mtplx serve|omlx-server" >/dev/null || break; sleep 2; done
-  pkill -9 -f "splash serve|libexec/engine/splash|mtplx serve|omlx-server"; sleep 10; return 0   # an engine unloads GPU memory slowly; never start the next while one lingers
+  local i; for i in $(seq 1 30); do pgrep -f "splash serve|libexec/engine/splash|mtplx serve|omlx-server|MacOS/oMLX" >/dev/null || break; sleep 2; done
+  pkill -9 -f "splash serve|libexec/engine/splash|mtplx serve|omlx-server|MacOS/oMLX"; sleep 10; return 0   # an engine unloads GPU memory slowly; never start the next while one lingers
 }
 # use_engine <contest-setup>: stop everything, start that setup's server, wait until it answers (0) or give up (1)
 use_engine() {
