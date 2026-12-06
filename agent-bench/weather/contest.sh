@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the weather contest for each named setup, one after another, with every other model server stopped.
 #
-#   [TASK=weather|flappy|benford|benford-rust] contest.sh <setup>...        setups: flint, mtplx, inferd, qwen4-3bit, qwen4-4bit and qwen4-oq4e (oMLX), qwen4-ollama, flint11-rec, splash-qwen4, splash-inkling, inkling-ollama, inkling-oq4e, sonnet (Claude Code), ember and deepseek (Fireworks API, in pi); the last three need no local server; TASK picks the task directory (default weather)
+#   [TASK=weather|flappy|benford|benford-rust] contest.sh <setup>...        setups: flint, mtplx, inferd, qwen4-3bit, qwen4-4bit and qwen4-oq4e (oMLX), qwen4-ollama, flint11-rec, flint11-splash, inkling-ollama, inkling-oq4e, sonnet (Claude Code), ember and deepseek (Fireworks API, in pi); the last three need no local server; TASK picks the task directory (default weather)
 #
 # For each setup: stop all servers, start its server, run run.sh in its own Rex session (weather-<setup>),
 # render the session's screen to a PNG every INTERVAL seconds (default 60), and stop the server when run.sh finishes.
@@ -59,13 +59,9 @@ setup_vars() { # sets prov model start health
       prov=rec model=flint
       start="zsh -c 'source ~/projects/dotfiles/zsh_custom/flint.zsh; flint-serve'"
       health="rec status | jq -e .ready" ;;
-    splash-qwen4)
-      prov=splash model=qwen4-splash
-      start="nohup splash serve --model unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL --served-model-name qwen4-splash --port 8100 --max-context 65536 >$WEATHER_ROOT/splash-serve.log 2>&1 &"
-      health="curl -sf http://127.0.0.1:8100/v1/models" ;;
-    splash-inkling)
-      prov=splash model=inkling-splash
-      start="nohup splash serve --model unsloth/Inkling-2-Mini-GGUF:UD-Q4_K_XL --served-model-name inkling-splash --port 8100 --max-context 65536 >$WEATHER_ROOT/splash-serve.log 2>&1 &"
+    flint11-splash)
+      prov=splash model=flint11-splash
+      start="nohup splash serve --model unsloth/flint-v1.1-GGUF:UD-Q4_K_XL --served-model-name flint11-splash --port 8100 --max-context 262144 >$WEATHER_ROOT/splash-serve.log 2>&1 &"
       health="curl -sf http://127.0.0.1:8100/v1/models" ;;
     qwen4-ollama)
       prov=ollama model=qwen4:35b-a3b-nvfp4-ctx64k

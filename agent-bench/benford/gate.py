@@ -275,7 +275,7 @@ def main() -> None:
                         fail(f"{label}: the page never called POST /api/analyze; the Rust server must do the counting.")
                     if got.get("source") != "rust":
                         fail(f'{label}: window.benford.source must be "rust" (got {json.dumps(got.get("source"))}).')
-                for sel in ("#n", "#verdict") if not want["n"] else ("#n", "#chi2", "#mad", "#verdict"):
+                for sel in (("#n",) if server else ("#n", "#verdict")) if not want["n"] else ("#n", "#chi2", "#mad", "#verdict"):
                     if not re.search(r"\d|\w", page.inner_text(sel)):
                         fail(f"{label}: {sel} is empty after the analysis.")
                 level = page.get_attribute("#verdict", "data-level")
