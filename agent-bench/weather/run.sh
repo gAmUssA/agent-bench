@@ -105,7 +105,9 @@ while :; do
   gate_rc=0
   failure=$("$task/gate.sh" "$root/app" "$root/out" 2>&1) || gate_rc=$?
   # The gate has taken its screenshots; the agent's app must not keep running (one per round piles up).
-  if pgrep -f '\.build/release/WeatherApp' >/dev/null; then pkill -f '\.build/release/WeatherApp'; fi
+  # Agents also leave probe programs behind (/tmp/apptest, /tmp/mini*): their windows never close on their own.
+  if pgrep -f '\.build/release/(WeatherApp|Mini[0-9]*)$' >/dev/null; then pkill -f '\.build/release/(WeatherApp|Mini[0-9]*)$'; fi
+  if pgrep -x apptest >/dev/null; then pkill -x apptest; fi
   if [ "$gate_rc" -eq 0 ]; then
     say "$failure"
     cp "$root/out/gate.png" "$root/out/final.png" 2>/dev/null || cp "$root/out/bot.png" "$root/out/final.png" 2>/dev/null
