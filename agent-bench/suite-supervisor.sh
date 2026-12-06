@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Keeps suite.sh alive overnight: relaunches it (it resumes from its done markers) if it exits before "all repetitions finished"
-# or "deadline reached", and thins Time Machine local snapshots when the data volume runs short. Logs to suite/supervisor.log.
+# or "deadline reached", refreshes the draft report (suite/report.md) and thins Time Machine local snapshots when the data volume runs short. Logs to suite/supervisor.log.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; SUITE="$HOME/.cache/agent-bench/suite"; mkdir -p "$SUITE"
 log() { echo "$(date '+%m-%d %H:%M:%S') $*" >>"$SUITE/supervisor.log"; }
@@ -13,5 +13,9 @@ while :; do
   fi
   free=$(df -g /System/Volumes/Data | awk 'NR==2{print $4}')
   if [ "${free:-100}" -lt 40 ]; then log "data volume has ${free} GB free; thinning snapshots"; tmutil thinlocalsnapshots / 60000000000 1 >/dev/null 2>&1; fi
+  if [ $(( $(date +%s) - ${last_report:-0} )) -gt 1800 ]; then   # keep a current draft of the results page
+    python3 "$HERE/tools/suite-report.py" >"$SUITE/report.md.tmp" 2>>"$SUITE/supervisor.log" && mv "$SUITE/report.md.tmp" "$SUITE/report.md"
+    last_report=$(date +%s)
+  fi
   sleep 120
 done
