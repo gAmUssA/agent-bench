@@ -138,6 +138,29 @@ def junie_section():
     return "\n".join(lines)
 
 
+def health_section():
+    """Swap and engine versions from the telemetry each contest writes; a run ending near full swap is flagged."""
+    rows, versions, flagged = 0, {}, []
+    for f in glob.glob(R + "/*/telemetry.tsv"):
+        for line in open(f):
+            c = line.rstrip("\n").split("\t")
+            if len(c) < 9 or c[1] != "end":
+                continue
+            rows += 1
+            try:
+                used, total = float(c[4]), float(c[5])
+            except ValueError:
+                continue
+            versions[c[3]] = (c[7], c[8])
+            if total and used / total > 0.9:
+                flagged.append(f"{c[2]} / {c[3]} at {c[0]}: swap {used / 1024:.1f} of {total / 1024:.1f} GB")
+    out = [f"Swap and memory were sampled at the start and end of each contest ({rows} finished runs sampled)."]
+    out.append("Runs ending with swap above 90% of its total: " + ("; ".join(flagged) if flagged else "none") + ". A flagged run is paging, so its time says little about the model.")
+    if versions:
+        out.append("\nEngine versions at the end of each setup's latest run: " + "; ".join(f"{k}: {v[0]}" for k, v in sorted(versions.items())) + f" (pi {next(iter(versions.values()))[1]}).")
+    return "\n".join(out)
+
+
 def main():
     reps = max([r[0] for s in SETUPS for t, _ in CONTESTS for r in contest_cells(t, s[0])] or [0])
     print(f"# Local coding agents across four engines: {reps} repetition(s) (generated {date.today()})")
@@ -152,6 +175,8 @@ def main():
     for task, title in CONTESTS:
         print(f"\n## {title}\n")
         print(table_contest(task))
+    print("\n## Run health\n")
+    print(health_section())
     print("\n## JetBrains Junie Local (separate harness)\n")
     print(open(os.path.join(os.path.dirname(__file__), "suite-junie.md")).read().rstrip() + "\n")
     print(junie_section())

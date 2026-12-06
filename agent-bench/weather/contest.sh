@@ -111,6 +111,7 @@ for name in "$@"; do
   [ "$up" -eq 1 ] || { echo "$name: model server did not come up; see $WEATHER_ROOT/server-start.log" >&2; exit 1; }
 
   rm -rf "${WEATHER_ROOT:?}/$name/out/result.json"
+  if ! bash "$here/../tools/sys-snapshot.sh" "$WEATHER_ROOT/telemetry.tsv" start "$task" "$name" "$prov"; then echo "telemetry snapshot failed (the run continues)" >&2; fi
   rex new "$task-$name" --cwd "$here" --keep-open --interactive -- \
     env WEATHER_ROOT="$WEATHER_ROOT" TASK_DIR="$task_dir" bash "$here/run.sh" "$name" "$prov" "$model" --health "$health" --restart "$start" >/dev/null
   n=0
@@ -118,6 +119,7 @@ for name in "$@"; do
     n=$((n + 1)); frame "$name" "$n"; sleep "$interval"
   done
   n=$((n + 1)); frame "$name" "$n"
+  if ! bash "$here/../tools/sys-snapshot.sh" "$WEATHER_ROOT/telemetry.tsv" end "$task" "$name" "$prov"; then echo "telemetry snapshot failed (the run continues)" >&2; fi
   echo "$(date +%H:%M:%S) $name: $(cat "$WEATHER_ROOT/$name/out/result.json")"
   stop_all
 done
