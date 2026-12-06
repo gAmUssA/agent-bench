@@ -19,3 +19,12 @@ carve-out). Run this after changing the gate:
 3. Reject, wrong answer: a copy of the reference with the first-digit rule broken exits 1 naming the first wrong field.
 
 A pass means exit codes 0, 1, 1 and a sensible message each time. Open the PNGs in the out directory to see what was checked.
+
+## Gate history
+
+The gate was corrected while the first repetition ran. Every change loosens or fixes a check, so a page that passed earlier still passes;
+only round counts and times of the first repetition (`-s1`) are inflated for setups that hit a false failure.
+
+1. Empty input: `#verdict` text (Rust variant) and `data-level` (both variants) are no longer required when nothing was counted. The prompt never said what to show.
+2. Chart comparison: the chart is now captured with an element screenshot. The old fixed clip missed a chart below the fold, so two different charts looked identical.
+3. A server that drops the connection now fails the gate with a message instead of a Python traceback.

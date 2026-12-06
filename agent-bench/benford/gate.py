@@ -10,6 +10,7 @@ Both compare window.benford with an independent calculation on fixed inputs: edg
 (conforms to Benford), a seeded uniform list (does not), and whatever the two sample buttons put in #data.
 GATE_QUERY (env) is appended to the page URL; the manual validation uses it.
 """
+import http.client
 import io
 import json
 import math
@@ -127,6 +128,8 @@ def post(url: str, text: str, timeout: float = 20) -> tuple[int, str, str]:
             return r.status, r.headers.get("Content-Type", ""), r.read().decode(errors="replace")
     except urllib.error.HTTPError as exc:
         return exc.code, exc.headers.get("Content-Type", ""), exc.read().decode(errors="replace")
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
+        fail(f"POST {url} failed ({type(exc).__name__}: {exc}) for a {len(text)}-byte body. The server must answer every request, including an empty body, and stay up.")
 
 
 def start_backend(proj: Path, out: Path) -> tuple[subprocess.Popen, str]:
@@ -279,8 +282,8 @@ def main() -> None:
                     if not re.search(r"\d|\w", page.inner_text(sel)):
                         fail(f"{label}: {sel} is empty after the analysis.")
                 level = page.get_attribute("#verdict", "data-level")
-                if (level or None) != want["level"]:
-                    fail(f'{label}: #verdict must carry data-level="{want["level"] or ""}" but has {json.dumps(level)}.')
+                if want["n"] and level != want["level"]:
+                    fail(f'{label}: #verdict must carry data-level="{want["level"]}" but has {json.dumps(level)}.')
                 return want
 
             analyze("Edge-case tokens", EDGE)
@@ -290,10 +293,8 @@ def main() -> None:
             if errors:
                 fail("The page logged JavaScript errors while analyzing:\n" + "\n".join(errors[:5]))
 
-            box = page.query_selector("#chart").bounding_box()
-
             def chart_png() -> bytes:
-                return page.screenshot(clip=box)
+                return page.locator("#chart").screenshot()  # scrolls the chart into view; the page can be taller than the window
 
             w1 = analyze("Benford sample", None, "#sample-benford")
             if w1["n"] < 2000 or w1["level"] not in ("close", "acceptable"):
