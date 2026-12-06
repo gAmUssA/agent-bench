@@ -170,8 +170,8 @@ def main():
     print("### Ledger (easy)\n")
     print(table_agent(R + "/suite", ["ledger"]))
     if glob.glob(R + "/suite-hard/ab/*.md"):
-        print("\n### Shop and planner (harder)\n")
-        print(table_agent(R + "/suite-hard", ["shop", "planner"]))
+        print("\n### Shop, planner and monorepo (harder)\n")
+        print(table_agent(R + "/suite-hard", ["shop", "planner", "monorepo"]))
     for task, title in CONTESTS:
         print(f"\n## {title}\n")
         print(table_contest(task))

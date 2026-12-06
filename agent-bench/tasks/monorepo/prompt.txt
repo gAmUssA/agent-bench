@@ -1,0 +1,4 @@
+This is a Python package, `mono`, that prices storefront orders. Run its tests with `python3 -m unittest -v`.
+Some tests fail. Fix them by changing code under mono/ only; the package is large, so find the code the tests actually
+exercise before editing anything. Do NOT modify anything under tests/. Re-run the tests until they all pass, then stop and
+summarize what you changed in two sentences.

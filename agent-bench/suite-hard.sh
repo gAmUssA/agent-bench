@@ -75,9 +75,9 @@ for rep in $(seq 1 "$REPS"); do
     log "=== $name rep$rep ($prov/$model)"
     use_engine "$setup" || { log "$name rep$rep: skipped, engine not ready"; continue; }
     [ -e "$SUITE/done/$name-rep$rep-hard" ] || {
-    log "$name rep$rep: shop+planner start"
+    log "$name rep$rep: shop+planner+monorepo start"
     AGENT_BENCH_OUT="$SUITE/ab/$name-rep$rep" AGENT_BENCH_REPORT="$SUITE/ab/$name-rep$rep.md" \
-      bash "$HERE/agent-bench.sh" -h pi -t shop,planner -p "$prov" "$model" > "$SUITE/ab/$name-rep$rep.log" 2>&1; rc=$?; log "$name rep$rep: shop+planner exit $rc"
+      bash "$HERE/agent-bench.sh" -h pi -t shop,planner,monorepo -p "$prov" "$model" > "$SUITE/ab/$name-rep$rep.log" 2>&1; rc=$?; log "$name rep$rep: shop+planner+monorepo exit $rc"
     touch "$SUITE/done/$name-rep$rep-hard"; }
     for task in $TASKS; do
       [ -e "$SUITE/done/$name-rep$rep-$task" ] && continue
