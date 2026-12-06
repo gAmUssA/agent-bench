@@ -90,6 +90,15 @@ case $provider in
     # API auth from the CLI itself). Model is an alias or id: opus, sonnet.
     anthropic) pi_prov=anthropic; oc_prov=anthropic
                command -v claude >/dev/null || { echo "claude CLI not installed"; exit 1; } ;;
+    # junie-local: JetBrains' own engine and shipped models (`/local` in Junie
+    # installs them). Junie refuses headless runs on local models, so the junie
+    # harness drives the interactive TUI inside a Rex block (`--prompt` submits
+    # the task, `--brave` always allows tools) and polls for its TASK RESULT.
+    # Model is the profile file name in ~/.junie/models/ (without .json).
+    junie-local) pi_prov=junie-local; oc_prov=junie-local
+               [[ -n "${REX_BLOCK:-}" ]] || { echo "junie harness must run inside a Rex terminal (REX_BLOCK unset)"; exit 1; }
+               ~/.local/share/junie-local/current/serverctl.sh health >/dev/null 2>&1 \
+                   || { echo "Junie Local engine not healthy; run ~/.local/share/junie-local/current/serverctl.sh start"; exit 1; } ;;
     nebius)    pi_prov=nebius;    oc_prov=nebius
                [[ -n "${NEBIUS_API_KEY:-}" ]] || { echo "NEBIUS_API_KEY not set (opsync)"; exit 1; } ;;
     fireworks) pi_prov=fireworks; oc_prov=fireworks-ai
@@ -126,6 +135,8 @@ count_events() {
 import json, re, sys
 harness, path = sys.argv[1], sys.argv[2]
 turns = tools = failed = malformed = 0
+if harness == "junie":   # the TUI has no event stream; counts are not available
+    print("? ? ? ?"); sys.exit(0)
 bad_args = re.compile(r"validation failed|invalid (input|arguments)|arguments provided to the tool are invalid|expected .{0,40} received", re.I)
 for line in open(path, errors="replace"):
     try: e = json.loads(line)
@@ -181,6 +192,22 @@ run_agent() {  # harness model workdir prompt -> JSON events on stdout
                 --setting-sources project --strict-mcp-config --disable-slash-commands \
                 --no-session-persistence --permission-mode bypassPermissions \
                 --model "$m" "$p" </dev/null) ;;
+        # Junie: interactive TUI in a Rex block, because headless refuses local
+        # models. The result is the final screen plus scrollback, not JSON.
+        junie) local blk scr deadline=$(( SECONDS + TIMEOUT )) rc=0
+               blk=$(cd "$w" && rex run --focus=false --split=below --ratio 40 --keep-open -- \
+                   junie --brave --model "custom:$m" --project "$w" --trust-project \
+                   --skip-update-check --prompt "$p" </dev/null | sed -n 's/^block://p')
+               [[ -n "$blk" ]] || { echo "rex run did not start a block" >&2; return 2; }
+               while :; do
+                   scr=$(rex capture -b "$blk" 2>/dev/null) || { rc=1; break; }
+                   grep -q 'TASK RESULT' <<<"$scr" && break
+                   (( SECONDS > deadline )) && { rc=124; break; }
+                   sleep 5
+               done
+               printf '%s\n' "$scr"
+               rex block close "$blk" >/dev/null 2>&1 || echo "warning: could not close Rex block $blk" >&2
+               return $rc ;;
         *) echo "unknown harness $h" >&2; return 2 ;;
     esac
 }
@@ -275,7 +302,7 @@ prev=""; [[ -f "$dest" ]] && prev=$(<"$dest")
     echo "|---|---|---|---|---|---|---|---|---|---|---|---|---|"
     # The report is rebuilt from this invocation's results.tsv, so rows from
     # earlier invocations are carried over verbatim from the previous report.
-    grep -E '^\| (pi|opencode|claude) \| [a-z0-9_-]+ \| `' <<<"$prev" || [[ $? -eq 1 ]] || echo "warning: could not read previous rows from $dest" >&2
+    grep -E '^\| (pi|opencode|claude|junie) \| [a-z0-9_-]+ \| `' <<<"$prev" || [[ $? -eq 1 ]] || echo "warning: could not read previous rows from $dest" >&2
     while IFS=$'\t' read -r h t m vok vn hok hn tam secs turns tools failed bad st; do
         case $m in
             ollama/*) digest=$(awk -v m="${m#ollama/}" '$1==m{print $2; exit}' <<<"$ollama_list")
