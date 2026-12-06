@@ -21,7 +21,7 @@ SETUPS = [  # key (contest dir), ledger key, label, engine
     ("inkling-oq4e", "inkling-oq4e", "Inkling 2 Mini oQ4e", "oMLX"),
     ("mtplx", "mtplx-inkling", "Inkling 2 Mini Bare Speed", "MTPLX"),
     ("flint11-rec", "flint11-rec", "Flint 1.1 int4", "rec"),
-    ("flint11-splash", "flint11-splash", "Flint 1.1 Q4_K_XL", "Splash"),
+    ("flint11-splash", "flint11-splash", "Flint 1.1 Q4_K_XL", "Splash, disqualified"),
 ]
 CONTESTS = [("weather", "Weather app (macOS, SwiftUI)"), ("flappy", "Flappy Bird (one HTML file)"),
             ("benford", "Benford's law visualizer (one HTML file)"),
