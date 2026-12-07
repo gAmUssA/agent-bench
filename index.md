@@ -61,6 +61,7 @@ Method, versions and per-run numbers: [Inkling 2 Mini setups compared](bench-res
 
 <h2 id="results">All results</h2>
 <ul class="grid">
+<li><a href="bench-results/local-engines-suite"><strong>Local coding agents, four setups</strong><span>Eight tasks, three runs each: Qwen4, Inkling 2 Mini, Flint 1.1</span></a></li>
 <li><a href="bench-results/inkling-2-mini-m5-max-studio"><strong>Inkling 2 Mini, M5 Max Studio</strong><span>Five setups: method, versions, every run</span></a></li>
 <li><a href="bench-results/qwen4-vs-inkling"><strong>Qwen4 vs Inkling 2 Mini</strong><span>Two models, two engines, three runs each</span></a></li>
 <li><a href="bench-results/flappy-bird-contest"><strong>Flappy Bird contest</strong><span>Nine setups build a mobile game</span></a></li>

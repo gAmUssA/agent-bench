@@ -1,5 +1,5 @@
 
-If you leave a local model alone with a coding agent, does working software come out, how fast, and how often does it need to be sent back? This page answers that for five model and engine setups on one Mac Studio M5 Max (64 GB), using six tasks that each stand in for a different kind of everyday coding work. Every run is judged by an automated check the model never sees, not by how the result looks to a reader. The agent is [pi](https://github.com/badlogic/pi-mono) throughout; Junie is covered separately because it is a different agent.
+If you leave a local model alone with a coding agent, does working software come out, how fast, and how often does it need to be sent back? This page answers that for four model and engine setups on one Mac Studio M5 Max (64 GB), using eight tasks that each stand in for a different kind of everyday coding work. Every run is judged by an automated check the model never sees, not by how the result looks to a reader. The agent is [pi](https://github.com/badlogic/pi-mono) throughout; Junie is covered separately because it is a different agent.
 
 ## What each task tells you in practice
 

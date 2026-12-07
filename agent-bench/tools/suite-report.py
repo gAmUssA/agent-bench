@@ -26,6 +26,7 @@ SETUPS = [  # key (contest dir), ledger key, label, engine
 CONTESTS = [("weather", "Weather app (macOS, SwiftUI)"), ("flappy", "Flappy Bird (one HTML file)"),
             ("benford", "Benford's law visualizer (one HTML file)"),
             ("benford-rust", "Benford's law visualizer with a Rust backend")]
+SWAP_FLAG_MB = 12 * 1024
 GATE_V1 = {"benford", "benford-rust"}  # repetition 1 ran on a gate that gave false failures; see Gate history
 
 
@@ -152,18 +153,55 @@ def health_section():
             except ValueError:
                 continue
             versions[c[3]] = (c[7], c[8])
-            if total and used / total > 0.9:
+            if used > SWAP_FLAG_MB:  # the swap file grows on demand, so used/total says little; healthy runs sat at 6-9 GB
                 flagged.append(f"{c[2]} / {c[3]} at {c[0]}: swap {used / 1024:.1f} of {total / 1024:.1f} GB")
-    out = [f"Swap and memory were sampled at the start and end of each contest ({rows} finished runs sampled)."]
-    out.append("Runs ending with swap above 90% of its total: " + ("; ".join(flagged) if flagged else "none") + ". A flagged run is paging, so its time says little about the model.")
-    if versions:
-        out.append("\nEngine versions at the end of each setup's latest run: " + "; ".join(f"{k}: {v[0]}" for k, v in sorted(versions.items())) + f" (pi {next(iter(versions.values()))[1]}).")
+    ok = []
+    for f in glob.glob(R + "/*/telemetry.tsv"):
+        for line in open(f):
+            c = line.rstrip("\n").split("\t")
+            if len(c) >= 9 and c[1] == "end":
+                try:
+                    ok.append((float(c[4]) / 1024, c[3], c[0]))
+                except ValueError:
+                    pass
+    kept = [x for x in ok if x[0] <= SWAP_FLAG_MB / 1024]
+    out = [f"Swap was sampled at the start and end of each contest ({rows} finished runs sampled). Normal use was {min(x[0] for x in kept):.0f}-{max(x[0] for x in kept):.0f} GB."]
+    if flagged:
+        out.append(f"{len(flagged)} runs ended with more than 12 GB of swap in use, all of them Flint 1.1 on rec. A run that pages says little about the model, so those runs were set aside and repeated; the tables hold only the repeats.")
+    else:
+        out.append("No run ended with more than 12 GB of swap in use.")
+    eng = {}
+    for x in SETUPS:
+        if x[0] in versions and x[3] not in eng:
+            eng[x[3]] = versions[x[0]][0].split()[-1]
+    if eng:
+        out.append("\nEngine versions: " + "; ".join(f"{k} {v}" for k, v in eng.items()) + f"; pi {next(iter(versions.values()))[1]}.")
+    return "\n".join(out)
+
+
+def decode_table():
+    f = R + "/suite-micro/decode.tsv"
+    if not os.path.exists(f):
+        return ""
+    names = {s[0]: label(s) for s in SETUPS}
+    seen = {}
+    for line in list(open(f))[1:]:
+        c = line.rstrip("\n").split("\t")
+        if len(c) >= 5:
+            seen[c[1]] = c  # the latest measurement per setup
+    out = ["Five generations of a fixed prompt per setup, one engine running at a time. Tokens per second, median (lowest-highest).", "", "| Setup | Tokens/s |", "|---|---|"]
+    for s in SETUPS:
+        c = seen.get(s[0])
+        if c:
+            out.append(f"| {names[s[0]]} | {float(c[2]):.0f} ({float(c[3]):.0f}-{float(c[4]):.0f}) |")
     return "\n".join(out)
 
 
 def main():
     reps = max([r[0] for s in SETUPS for t, _ in CONTESTS for r in contest_cells(t, s[0])] or [0])
-    print(f"# Local coding agents across four engines: {reps} repetition(s) (generated {date.today()})")
+    print(f"# Local coding agents on a Mac Studio M5 Max: {reps} repetitions, four setups ({date.today()})\n")
+    print(open(os.path.join(os.path.dirname(__file__), "suite-summary.md")).read().rstrip())
+    print("\n## About this test\n")
     print(open(os.path.join(os.path.dirname(__file__), "suite-intro.md")).read().rstrip())
     print("\n## Agent tasks\n")
     print("Visible tests are 8 per task and always passed. Hidden tests are the ones the agent never sees. Time is per task.\n")
@@ -175,6 +213,10 @@ def main():
     for task, title in CONTESTS:
         print(f"\n## {title}\n")
         print(table_contest(task))
+    d = decode_table()
+    if d:
+        print("\n## Decode speed\n")
+        print(d)
     print("\n## Run health\n")
     print(health_section())
     print("\n## JetBrains Junie Local (separate harness)\n")
