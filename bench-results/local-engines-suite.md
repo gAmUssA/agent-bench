@@ -110,6 +110,35 @@ Visible tests are 8 per task and always passed. Hidden tests are the ones the ag
 | Flint 1.1 int4, rec | 3/3 | 7, 2, 1 | 2,226 (1,044-3,409) | 102 (102-103) | 83,952 (82,227-85,676) | 830 (806-855) |
 | Flint 1.1 Q4_K_XL, Splash, disqualified | 1/1 | 2 | 931 | 77 | 99,939 | 644 |
 
+## What they built
+
+Repetition 1 of each setup, as the gate captured it after the run passed. Each image is what that model built from the same prompt.
+
+### Weather app
+
+| Qwen4-35B-A3B oQ4e, oMLX | Inkling 2 Mini oQ4e, oMLX | Inkling 2 Mini Bare Speed, MTPLX | Flint 1.1 int4, rec |
+|---|---|---|---|
+| <img src="images/suite/weather-qwen4-oq4e.webp" width="200" alt="Weather app, Qwen4-35B-A3B oQ4e, oMLX"> | <img src="images/suite/weather-inkling-oq4e.webp" width="200" alt="Weather app, Inkling 2 Mini oQ4e, oMLX"> | <img src="images/suite/weather-mtplx.webp" width="200" alt="Weather app, Inkling 2 Mini Bare Speed, MTPLX"> | <img src="images/suite/weather-flint11-rec.webp" width="200" alt="Weather app, Flint 1.1 int4, rec"> |
+
+### Flappy Bird, mid-game
+
+| Qwen4-35B-A3B oQ4e, oMLX | Inkling 2 Mini oQ4e, oMLX | Inkling 2 Mini Bare Speed, MTPLX | Flint 1.1 int4, rec |
+|---|---|---|---|
+| <img src="images/suite/flappy-qwen4-oq4e.webp" width="140" alt="Flappy Bird, mid-game, Qwen4-35B-A3B oQ4e, oMLX"> | <img src="images/suite/flappy-inkling-oq4e.webp" width="140" alt="Flappy Bird, mid-game, Inkling 2 Mini oQ4e, oMLX"> | <img src="images/suite/flappy-mtplx.webp" width="140" alt="Flappy Bird, mid-game, Inkling 2 Mini Bare Speed, MTPLX"> | <img src="images/suite/flappy-flint11-rec.webp" width="140" alt="Flappy Bird, mid-game, Flint 1.1 int4, rec"> |
+
+### Benford visualizer, one HTML file
+
+| Qwen4-35B-A3B oQ4e, oMLX | Inkling 2 Mini oQ4e, oMLX | Inkling 2 Mini Bare Speed, MTPLX | Flint 1.1 int4, rec |
+|---|---|---|---|
+| <img src="images/suite/benford-qwen4-oq4e.webp" width="300" alt="Benford visualizer, one HTML file, Qwen4-35B-A3B oQ4e, oMLX"> | <img src="images/suite/benford-inkling-oq4e.webp" width="300" alt="Benford visualizer, one HTML file, Inkling 2 Mini oQ4e, oMLX"> | <img src="images/suite/benford-mtplx.webp" width="300" alt="Benford visualizer, one HTML file, Inkling 2 Mini Bare Speed, MTPLX"> | <img src="images/suite/benford-flint11-rec.webp" width="300" alt="Benford visualizer, one HTML file, Flint 1.1 int4, rec"> |
+
+### Benford visualizer with Rust backend
+
+| Qwen4-35B-A3B oQ4e, oMLX | Inkling 2 Mini oQ4e, oMLX | Inkling 2 Mini Bare Speed, MTPLX | Flint 1.1 int4, rec |
+|---|---|---|---|
+| <img src="images/suite/benford-rust-qwen4-oq4e.webp" width="300" alt="Benford visualizer with Rust backend, Qwen4-35B-A3B oQ4e, oMLX"> | <img src="images/suite/benford-rust-inkling-oq4e.webp" width="300" alt="Benford visualizer with Rust backend, Inkling 2 Mini oQ4e, oMLX"> | <img src="images/suite/benford-rust-mtplx.webp" width="300" alt="Benford visualizer with Rust backend, Inkling 2 Mini Bare Speed, MTPLX"> | <img src="images/suite/benford-rust-flint11-rec.webp" width="300" alt="Benford visualizer with Rust backend, Flint 1.1 int4, rec"> |
+
+
 ## Decode speed
 
 Five generations of a fixed prompt per setup, one engine running at a time. Tokens per second, median (lowest-highest).

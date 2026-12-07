@@ -179,6 +179,19 @@ def health_section():
     return "\n".join(out)
 
 
+GALLERY = [("weather", "Weather app", 200), ("flappy", "Flappy Bird, mid-game", 140),
+           ("benford", "Benford visualizer, one HTML file", 300), ("benford-rust", "Benford visualizer with Rust backend", 300)]
+
+
+def gallery():
+    """Repetition 1 screenshot of each setup from the gate; files live in bench-results/images/suite."""
+    out = ["Repetition 1 of each setup, as the gate captured it after the run passed. Each image is what that model built from the same prompt.", ""]
+    for task, title, width in GALLERY:
+        out += [f"### {title}", "", "| " + " | ".join(label(s) for s in SETUPS[:4]) + " |", "|" + "---|" * 4,
+                "| " + " | ".join(f'<img src="images/suite/{task}-{s[0]}.webp" width="{width}" alt="{title}, {label(s)}">' for s in SETUPS[:4]) + " |", ""]
+    return "\n".join(out)
+
+
 def decode_table():
     f = R + "/suite-micro/decode.tsv"
     if not os.path.exists(f):
@@ -213,6 +226,8 @@ def main():
     for task, title in CONTESTS:
         print(f"\n## {title}\n")
         print(table_contest(task))
+    print("\n## What they built\n")
+    print(gallery())
     d = decode_table()
     if d:
         print("\n## Decode speed\n")
