@@ -187,8 +187,10 @@ def gallery():
     """Repetition 1 screenshot of each setup from the gate; files live in bench-results/images/suite."""
     out = ["Repetition 1 of each setup, as the gate captured it after the run passed. Each image is what that model built from the same prompt.", ""]
     for task, title, width in GALLERY:
-        out += [f"### {title}", "", "| " + " | ".join(label(s) for s in SETUPS[:4]) + " |", "|" + "---|" * 4,
-                "| " + " | ".join(f'<img src="images/suite/{task}-{s[0]}.webp" width="{width}" alt="{title}, {label(s)}">' for s in SETUPS[:4]) + " |", ""]
+        figs = "".join(
+            f'<figure style="margin:0;flex:1 1 {width}px;max-width:{width}px"><img src="images/suite/{task}-{s[0]}.webp" alt="{title}, {label(s)}" '
+            f'style="width:100%;height:auto"><figcaption style="font-size:0.85em">{label(s)}</figcaption></figure>' for s in SETUPS[:4])
+        out += [f"### {title}", "", f'<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start">{figs}</div>', ""]
     return "\n".join(out)
 
 
