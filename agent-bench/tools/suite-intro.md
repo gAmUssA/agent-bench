@@ -1,5 +1,5 @@
 
-If you leave a local model alone with a coding agent, does working software come out, how fast, and how often does it need to be sent back? This page answers that for four model and engine setups on one Mac Studio M5 Max (64 GB), using eight tasks that each stand in for a different kind of everyday coding work. Every run is judged by an automated check the model never sees, not by how the result looks to a reader. The agent is [pi](https://github.com/badlogic/pi-mono) throughout; Junie is covered separately because it is a different agent.
+This page asks whether a local model can finish everyday coding work on its own, how long that takes, and how often the agent has to be sent back. It covers four model and engine setups on one Mac Studio M5 Max (64 GB) and eight tasks, each standing in for a different kind of work. An automated check the model never sees judges every run, so how the result looks to a reader does not matter. The agent is [pi](https://github.com/badlogic/pi-mono) throughout. Junie is covered separately because it is a different agent.
 
 ## What each task tells you in practice
 
@@ -13,9 +13,4 @@ If you leave a local model alone with a coding agent, does working software come
 | **Benford visualizer** | A single page that parses pasted numbers, counts first digits and charts them against Benford's law | Data handling with an exact numerical spec and awkward input (exponents, zeros, junk tokens) | Its numbers match an independent calculation on six inputs, and the chart redraws |
 | **Benford with a Rust backend** | The same page, but a standard-library-only Rust server does the work behind a JSON API | A small full-stack feature: a backend, an API contract, a page that calls it, offline build, speed | The API is right on one million numbers inside 8 s and the page really uses it |
 
-How to read the tables:
-
-- **Passed** counts runs that reached the gate in the allowed rounds (12 rounds or 3 hours). A model saying "done" never counts; only the gate does.
-- **Rounds** is how many times the model had to be sent back with the gate's complaint. 1 means it shipped on the first try, which is what you want from an unattended agent.
-- **Time** is wall-clock seconds from start to a passing gate, including every retry. It is the number a developer waiting for the result feels.
-- Cells show the median and, in brackets, the range over the repetitions. No cell is a best run.
+Passed counts the runs that reached the gate within the allowed rounds (12 rounds or 3 hours). A model saying "done" never counts. Rounds is how many times the model was sent back with the gate's complaint, so 1 means it shipped on the first try. Time is wall-clock seconds from start to a passing gate, retries included. Cells show the median, with the range over the repetitions in brackets. No cell is a best run.

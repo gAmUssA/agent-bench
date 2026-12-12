@@ -17,15 +17,14 @@ The grader compiles and runs Java, Kotlin and Swift output, so it needs `openjdk
 That writes `bench-results/<chip>-<ram>gb.md`. Commit it and the machines are
 comparable.
 
-Run `./bench-record.sh` with **no arguments** to re-generate a record from the
+Run `./bench-record.sh` with no arguments to re-generate a record from the
 last `bench-out/headtohead.log` without re-running inference.
 
 ## What makes the comparison valid
 
-The bench grades by **compiling and running** each model's output — a `✅` means
-the program actually ran, not that it looked right. That makes it a much better
-signal than an eyeballed diff, but it also means several non-CPU things can move
-the result. Each record pins them:
+The bench grades by compiling and running each model's output. A `✅` means
+the program ran. That is a stronger signal than an eyeballed diff, and it means
+several non-CPU things can move the result. Each record pins them:
 
 | pinned | why it matters |
 |---|---|
@@ -34,8 +33,8 @@ the result. Each record pins them:
 | **ollama version** | Inference-engine changes move tok/s on their own. |
 | **RAM** | Decides whether a model stays on the GPU or spills — the single biggest tok/s cliff. |
 
-If the digests differ between two records, you are comparing two different
-models, not two machines. Fix that first.
+If the digests differ between two records, the two machines ran different
+models. Fix that first.
 
 ## Record on an idle machine, or the numbers are worthless
 
@@ -49,8 +48,7 @@ apart:
 | during a Time Machine backup (`backupd` ~49% CPU) | **16.9** |
 
 That is a 1.6x swing from load alone — larger than the entire M1 Max → M3 Pro
-gap this file reports. A contaminated run does not look wrong; it just looks
-like a slower chip.
+gap this file reports. A contaminated run looks like a slower chip.
 
 Before recording:
 
@@ -62,18 +60,14 @@ ollama ps                        # no other model resident
 
 Stop a running backup with `sudo tmutil stopbackup` (it resumes later), and
 re-check after. `bench-record.sh` does not enforce this — it cannot tell a
-slow chip from a busy one, which is exactly why it is on you.
+slow chip from a busy one, which is why it is on you.
 
 ## What this bench does NOT measure
 
-**One-shot generation only** — three prompts, no tool calls, no iteration, no
-multi-file editing.
+The bench covers one-shot generation only: three prompts, with no tool calls,
+iteration or multi-file editing.
 
-That distinction matters for picking models. Independent evaluations of Gemma 4
-26B found it scoring near frontier models on *one-shot* coding while
-**underperforming on agentic coding and tool use** — plausibly overfit to common
-agentic harnesses. A model can therefore top this table and still be the wrong
-choice for the OpenCode/Pi driver, which is a tool-calling loop.
+Gemma 4 26B ranks high here on *one-shot* coding. I have not tested it as an agent, and a model can top this table and still be the wrong choice for the OpenCode/Pi driver, which is a tool-calling loop.
 
 Read this table for the tmux popup slot (`prefix + a`, one-shot Q&A). Do not
 read it as an agentic ranking.
@@ -103,7 +97,7 @@ Prompts live in `../ollama-code-bench-one.sh`. All run at `temperature 0.1`,
 
 All four shared model digests match across all four records, so this is the
 same set of weights everywhere, and javac/kotlinc/swiftc match exactly
-(21 / 2.4.10 / 6.3.3). The **only** uncontrolled variable is the ollama
+(21 / 2.4.10 / 6.3.3). The only uncontrolled variable is the ollama
 version. The M1 Max record additionally covers `gpt-oss:20b`, `gemma4:26b`
 and `gemma4:12b`, not yet recorded elsewhere.
 
@@ -118,21 +112,20 @@ Mean tok/s per machine, shared models only:
 
 Takeaways:
 
-- **The M5 Max is fastest, and the ordering is still memory bandwidth, not
-  chip generation.** Max-tier parts beat Pro-tier ones regardless of age: the
+- The M5 Max is fastest, and memory bandwidth sets the ordering. Max-tier parts beat Pro-tier ones regardless of age: the
   five-year-old M1 Max stays ahead of both the M2 Pro and the M3 Pro on every
   model, and the M2 Pro edges out the newer M3 Pro. Decode is bandwidth-bound,
   so "Max vs Pro" predicts these numbers better than the generation number
   does.
-- **The M5 Max lead is uneven, which is the interesting part.** It is 1.45x
+- The M5 Max lead is uneven. It is 1.45x
   the M1 Max on `qwen3-coder:30b` but ~2x on `devstral:24b` and `qwen3.6:27b`.
   The two it doubles are the dense models; `qwen3-coder:30b` is MoE with ~3B
   active per token, so it was already the least bandwidth-starved and had the
   least headroom to gain.
-- **RAM headroom still didn't matter**: the biggest model is 18 GB, so it stays
+- RAM headroom still didn't matter: the biggest model is 18 GB, so it stays
   on-GPU even at 32 GB. The M5 Max wins on 36 GB while the M1 Max has 64 GB.
   A 64 GB advantage would only appear with larger models.
-- **`devstral:24b`'s Swift failure now tracks the ollama version cleanly.**
+- `devstral:24b`'s Swift failure now tracks the ollama version cleanly.
   Four machines, identical toolchains and digests:
 
   | ollama | machines | devstral swift |
@@ -141,9 +134,10 @@ Takeaways:
   | 0.32.7 | M5 Max | ❌ |
   | 0.32.9 | M2 Pro, M3 Pro | ✅ |
 
-  The split is perfect, and 0.32.6/0.32.7 failures reproduce across independent
-  runs, so it isn't sampling noise. Best current explanation: something fixed
-  in 0.32.8/0.32.9 changed devstral's Swift output. **Not yet proven** — no
-  machine has been tested at two different ollama versions. Upgrading the M1
+  The split is perfect. The 0.32.6/0.32.7 failures reproduce across independent
+  runs, so it isn't sampling noise. Something fixed in 0.32.8/0.32.9 probably
+  changed devstral's Swift output. No machine has been tested at
+  two different ollama versions, so it is not yet proven. Upgrading the M1
   Max or M5 Max to 0.32.9 and re-running settles it, and until someone does,
-  treat every tok/s figure here as version-tagged rather than purely hardware.
+  treat every tok/s figure here as depending on the ollama version as well as
+  the hardware.

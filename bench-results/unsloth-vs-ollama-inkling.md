@@ -1,3 +1,6 @@
+---
+archive: true
+---
 # Inkling 2 Mini decode speed: Unsloth's llama.cpp vs Ollama (2026-11-22)
 
 One coding prompt (merge intervals), `temperature` 0, 400 tokens, 64k context, one discarded
@@ -10,9 +13,9 @@ Apple M5 Max, 64 GB. Background load (CoreSimulator, other apps) was not control
 | Unsloth `llama-server` + `dspark` speculative draft (62% accepted) | `UD-Q4_K_XL`, 16 GB | 49.9 / 50.4 / 50.6 |
 | Ollama 0.40.17, MLX runner (`inkling-2-mini-ctx64k`) | `nvfp4`, 20 GB | 23.4 / 40.1 / 43.1 |
 
-Reading: speculative decoding is the real gain (about 1.4x over the same server without it,
-about 1.25x over Ollama's median). Without the draft model Ollama's median is slightly
-higher than Unsloth's. Ollama's spread is wide (23 to 43). The quants differ, so this is
+Reading: the gain comes from speculative decoding (about 1.4x over the same server without it,
+about 1.25x over Ollama's median). Without the draft model, Ollama's median is slightly
+higher than Unsloth's, though its spread is wide (23 to 43). The quants differ, so this is
 a runtime-plus-quant comparison. Speed only: pass rates on agent-bench are untested.
 
 Stock `llama.cpp` 1.0.0 cannot load the model (`unknown model architecture: 'inkling2'`);

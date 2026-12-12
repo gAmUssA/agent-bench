@@ -1,3 +1,6 @@
+---
+archive: true
+---
 # Inkling 2 Mini setups compared, M5 Max Studio (2026-11-24)
 
 Five ways to run a local model as a coding agent on one Mac, measured one at a time with every other
@@ -17,13 +20,13 @@ server stopped. Results are one machine on one day; see the disclaimer on the [h
 
 ## What was measured
 
-- **Agent run.** `agent-bench` gives the model three small Python projects (ledger, shop, planner) with
+- Agent run: `agent-bench` gives the model three small Python projects (ledger, shop, planner) with
   failing tests, through the `pi` harness. Each task is graded by visible tests, hidden tests the model
   never sees, and a check that the tests were not edited. A run is the three tasks back to back; the time is the sum.
   3 runs per setup.
-- **Decode speed.** One fixed coding prompt, temperature 0, 400 tokens, streamed. One warmup run is discarded,
+- Decode speed: one fixed coding prompt, temperature 0, 400 tokens, streamed. One warmup run is discarded,
   then 5 runs. The rate excludes prefill (`agent-bench/tools/decode-bench.py`).
-- **Order.** Flint, MTPLX, oMLX, Unsloth 64k, Unsloth 256k. Before each setup every other model server
+- Order: Flint, MTPLX, oMLX, Unsloth 64k, Unsloth 256k. Before each setup every other model server
   was stopped and the server for that setup was started fresh.
 
 ## Setups

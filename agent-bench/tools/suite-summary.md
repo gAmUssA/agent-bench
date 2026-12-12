@@ -1,12 +1,14 @@
 ## TL;DR
 
-Four local model setups ran the same eight coding tasks through the same agent (pi) on one Mac Studio M5 Max with 64 GB, three times each. All four finished every contest task. What differs is how long it took, how many times the agent had to be sent back, and whether the code was right on tests it never saw.
+I ran the same eight coding tasks through one agent (pi) on four local setups, on a Mac Studio M5 Max with 64 GB. Every setup ran every task three times. All four finished every contest task. They differ in how long they took, how often the agent had to be sent back, and whether the code held up on tests it never saw.
 
-- **Qwen4-35B-A3B on oMLX is the quickest to a working result** (weather app in 256 s, Flappy Bird in 177 s, Benford page in 142 s), but it misses two of six hidden shop tests in every run.
-- **Inkling 2 Mini passes every hidden test** and is fast enough: 21–96 s on the harder agent tasks, and on the Benford-with-Rust task 380 s (oMLX) and 514 s (MTPLX).
-- **Flint 1.1 on rec decodes almost twice as fast as the others (225 vs 118–125 tokens/s) and still finishes the app tasks last.** The weather app took 1,840 s against 256 s for Qwen4, and Flappy Bird 2,171 s against 177 s. It wrote about 8 times the output tokens and needed 5–6 rounds on Flappy Bird. Tokens per second tells you little about time to a working result.
-- **Inkling on oMLX and on MTPLX could not be told apart.** Run-to-run spread within one setup was larger than the gap between the two engines.
-- **Splash was dropped.** After two repetitions of Flint 1.1 on it, with 45-minute round timeouts and up to 7 rounds on Flappy Bird, it was judged impractical and removed.
+Qwen4-35B-A3B on oMLX got to a working app fastest: the weather app in 256 s, Flappy Bird in 177 s, the Benford page in 142 s. It also failed two of the six hidden shop tests in every run.
+
+Inkling 2 Mini passed every hidden test. The harder agent tasks took it 21 to 96 s, and the Benford page with a Rust backend took 380 s on oMLX and 514 s on MTPLX. I could not separate oMLX from MTPLX: the spread inside each setup was larger than the gap between them.
+
+Flint 1.1 on rec decodes at 225 tokens/s against 118 to 125 for the others, and it still finished the app tasks last. The weather app took 1,840 s (Qwen4: 256 s) and Flappy Bird 2,171 s (Qwen4: 177 s). It wrote about eight times as many output tokens and needed five or six rounds on Flappy Bird. Decode speed told me little about how long a working app takes.
+
+Splash, the second engine I tried for Flint, is out of the suite. After two repetitions it had 45-minute round timeouts and up to seven rounds on Flappy Bird, and I judged it impractical.
 
 ## What to run
 
@@ -18,4 +20,4 @@ Four local model setups ran the same eight coding tasks through the same agent (
 | A reason to switch engines for Inkling | None found | MTPLX decoded at 125 tokens/s against 118 on oMLX and finished tasks no more reliably; oMLX is the simpler install |
 | Splash with Flint | Not recommended | Dropped after two repetitions as impractical |
 
-Two things about running these yourself. Check swap before a long run. It sat at 6–9 GB for most runs, but reached 16–25 GB during some Flint runs and once because an engine process had been left running; the cause of the Flint spikes was not established. Those runs were repeated and the times barely moved (Flint weather median 1,967 s before, 1,840 s after; Flappy Bird 2,699 s and 2,171 s), so Flint's slowness is not paging. And agents leave processes behind; the weather agents started probe programs that were still running hours later.
+Two practical notes. Check swap before a long run. It sat at 6 to 9 GB for most runs, but reached 16 to 25 GB during some Flint runs, and once because an engine process had been left running. I did not find out what caused the Flint spikes. I repeated those runs and the times barely moved (Flint weather median 1,967 s before, 1,840 s after; Flappy Bird 2,699 s and 2,171 s), so paging does not explain Flint being slow. Also, agents leave processes behind: the weather agents started probe programs that were still running hours later.

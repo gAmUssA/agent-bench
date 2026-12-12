@@ -6,11 +6,13 @@ One machine, one night, three runs per cell; see the disclaimer on the [home pag
 
 ## Result
 
-Every one of the 24 contest runs passed its gate and every code test compiled and ran. The difference is in the hidden shop tests, speed and cost:
+Every one of the 24 contest runs passed its gate, and every code test compiled and ran. The differences are in the hidden shop tests and in speed.
 
-- **Qwen4 is faster to a passing app, mostly on Ollama.** Median weather app: 255 s for Qwen4 against 1,279 s for Inkling on Ollama (5x), and 346 s against 394 s on oMLX (1.1x). Flappy Bird medians: 271 s vs 862 s on Ollama, 161 s vs 320 s on oMLX. Qwen4 on oMLX had one slow run in each contest (685 s weather, 1,665 s Flappy), so its range is wide.
-- **Inkling is more reliable on hidden tests.** It passed all 6 hidden shop tests in 6 of 6 runs. Qwen4 missed 1–2 of them in 4 of 6 runs.
-- **Engine matters more for Inkling than for Qwen4.** Inkling on Ollama was the slowest setup in both contests; on oMLX it was about 3x quicker on weather. Qwen4 was fast on both.
+Qwen4 got to a passing app faster, mostly on Ollama. The median weather app took 255 s for Qwen4 against 1,279 s for Inkling on Ollama (5x), and 346 s against 394 s on oMLX (1.1x). Flappy Bird medians were 271 s against 862 s on Ollama and 161 s against 320 s on oMLX. Qwen4 on oMLX had one slow run in each contest (685 s weather, 1,665 s Flappy Bird), so its range is wide.
+
+Inkling was more reliable on hidden tests. It passed all 6 hidden shop tests in 6 of 6 runs, while Qwen4 missed one or two of them in 4 of 6 runs.
+
+The engine mattered more for Inkling than for Qwen4. Inkling on Ollama was the slowest setup in both contests, and on oMLX it was about 3x quicker on weather. Qwen4 was fast on both.
 
 ## Agent tasks (ledger, shop, planner)
 

@@ -3,7 +3,7 @@
 Each setup is asked to build a Flappy Bird game for phones as one `index.html`, from the same prompt, by itself, with
 nothing else running. Flint, MTPLX and inferd serve Inkling 2 Mini locally and run in pi, as in the
 [weather contest](weather-app-contest). Sonnet 5.5 (Claude Code, `claude -p`), Ember-1 and DeepSeek V4.1 Flash (both on the Fireworks API, in pi) are cloud reference
-points: different models, so read them as yardsticks, not as engine results.
+points: different models, so they serve only as yardsticks.
 One run each on one machine; see the disclaimer on the [home page](../).
 
 ## The task and the gate
@@ -32,12 +32,12 @@ animating frame, game over when left alone, a tap that restarts, and a simple bo
 | **Cost of the run** | **$0** (local) | **$0** (local) | **$0** (local) | **$0** (local) | **$0** (local) | **$0** (local) | **$0.18** | **$0.13** | **$0.09** |
 
 Qwen4 nvfp4 on Ollama also needed two rounds: its bot never passed a pipe in round 1, and the gate asked it to check the gaps, the tap and the `window.game` state. Qwen4 4-bit needed two rounds too: its first page drew no bird where `window.game.bird` said it was, and the gate's message sent it back to fix that.
-Turns and tool calls are counted from each harness's own session log, so they are comparable in size, not exactly in meaning.
+Turns and tool calls are counted from each harness's own session log, so they are only roughly comparable.
 These are Flint's second run. Its first run (2 rounds, 605 s) passed an earlier gate while drawing only sky and clouds, so the gate was tightened to require a visible bird and Flint was rerun. The first run's page is kept in the repository history, not hosted.
 
 ## Cost
 
-Local runs cost nothing in API fees; electricity is not counted. Sonnet 5.5's figure is Claude Code's session total. The Fireworks figures are pi's accounting from each model's listed per-token price. One run each, so an order of magnitude.
+Local runs cost nothing in API fees; electricity is not counted. Sonnet 5.5's figure is Claude Code's session total, and the Fireworks figures are pi's accounting from each model's listed per-token price. With one run each, read them as orders of magnitude.
 
 ## Play them
 
@@ -87,15 +87,15 @@ Each strip shows the ready screen, a frame during play and the game-over screen,
 
 My reading of the screenshots:
 
-- **Flint:** complete and readable: clouds, bird, pipes with caps, ground, a score and a restart prompt. The ready-screen prompt overlaps the bird slightly, and the game-over screen lacks a score card, so it is the plainest of the three.
-- **MTPLX:** clean and complete: sun, clouds, bird, pipe with caps, ground, readable overlays.
-- **inferd:** complete and close to MTPLX in look: sun, clouds, pipes with caps, striped ground, a title and a game-over card. The ready-screen bird sits on the title and the card is semi-transparent, so a pipe shows through it.
-- **Ember-1:** complete and tidy, with a sun, clouds, a game-over card and a restart prompt. The card overlaps a pipe, and the ground and bird are plain.
-- **DeepSeek V4.1 Flash:** the most designed of the cloud runs: a big title, a glassy score panel and a sun glow. The panel is semi-transparent and a pipe shows through it.
-- **Qwen4 4-bit:** complete and clean: sun, clouds, bird, shaded pipes with caps, striped ground, a titled ready screen and a score card with a new-best marker. The overlay text is faint on the dark game-over tint.
-- **Qwen4 oQ4e:** the most complete of the three Qwen4 games: a yellow title, bird, shaded pipes with caps, a big score and a card. The overlay text is faint on the card.
-- **Qwen4 nvfp4 (Ollama):** plain but working: pale ground, bird, pipes and a cream game-over card; the "Tap to start" text sits on top of the bird's cloud.
-- **Sonnet 5.5:** the most polished (hills, striped ground, score card). One flaw: a pipe's cap sits offset from its body.
+- Flint: complete and readable: clouds, bird, pipes with caps, ground, a score and a restart prompt. The ready-screen prompt overlaps the bird slightly, and the game-over screen lacks a score card, so it is the plainest of the three.
+- MTPLX: clean and complete: sun, clouds, bird, pipe with caps, ground, readable overlays.
+- inferd: complete and close to MTPLX in look: sun, clouds, pipes with caps, striped ground, a title and a game-over card. The ready-screen bird sits on the title and the card is semi-transparent, so a pipe shows through it.
+- Ember-1: tidy, with a sun, clouds, a game-over card and a restart prompt. The card overlaps a pipe, and the ground and bird are plain.
+- DeepSeek V4.1 Flash: the most designed of the cloud runs: a big title, a glassy score panel and a sun glow. The panel is semi-transparent and a pipe shows through it.
+- Qwen4 4-bit: clean: sun, clouds, bird, shaded pipes with caps, striped ground, a titled ready screen and a score card with a new-best marker. The overlay text is faint on the dark game-over tint.
+- Qwen4 oQ4e: the most complete of the three Qwen4 games: a yellow title, bird, shaded pipes with caps, a big score and a card. The overlay text is faint on the card.
+- Qwen4 nvfp4 (Ollama): plain but working: pale ground, bird, pipes and a cream game-over card; the "Tap to start" text sits on top of the bird's cloud.
+- Sonnet 5.5: the most polished (hills, striped ground, score card). One flaw: a pipe's cap sits offset from its body.
 
 None of the nine was played by a person; the games were judged from gate screenshots and the bot.
 
@@ -108,7 +108,7 @@ The same setups also built a native macOS app in the [weather-app contest](weath
 - Qwen4 is a different model from the Inkling rows, served by oMLX 0.8.5. Qwen4 3-bit failed this contest at output caps of 16k and 32k (12 rounds each; the last gate failure was a canvas that did not fill the phone screen) and is not in the table. It used 245,585 output tokens in 42 minutes, the most of any setup here.
 
 - One run per setup. Three or more runs are needed before ranking anyone.
-- The gate is a floor, not a grade. It now checks that the bird is drawn where the hook says, but it cannot judge looks or feel. MTPLX and Sonnet were rechecked against the tightened gate and still pass.
+- The gate only sets a minimum. It now checks that the bird is drawn where the hook says, but it cannot judge looks or feel. MTPLX and Sonnet were rechecked against the tightened gate and still pass.
 - inferd ran after the other setups, with its own settings (2 agents, 64k context, DFlash2 drafter); I did not compare swap use with the earlier runs, so its slower time against MTPLX is not a clean engine comparison.
 - The machine had heavy swap in use during these runs, which can lengthen local wall times.
 - Re-run it: `TASK=flappy bash agent-bench/weather/contest.sh flint mtplx inferd sonnet`.
