@@ -1,0 +1,889 @@
+{
+ "generated": "2026-12-12",
+ "setups": [
+  {
+   "key": "qwen4-oq4e",
+   "label": "Qwen4-35B-A3B oQ4e",
+   "engine": "oMLX",
+   "contests": {
+    "weather": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 256,
+      "turns": 25,
+      "tokens": 11247,
+      "lines": 672,
+      "counted": true
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 2,
+      "seconds": 311,
+      "turns": 29,
+      "tokens": 14188,
+      "lines": 788,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 165,
+      "turns": 20,
+      "tokens": 10994,
+      "lines": 592,
+      "counted": true
+     }
+    ],
+    "flappy": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 177,
+      "turns": 3,
+      "tokens": 6701,
+      "lines": 536,
+      "counted": true
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 164,
+      "turns": 4,
+      "tokens": 7581,
+      "lines": 557,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 220,
+      "turns": 11,
+      "tokens": 15808,
+      "lines": 566,
+      "counted": true
+     }
+    ],
+    "benford": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 262,
+      "turns": 16,
+      "tokens": 13382,
+      "lines": 538,
+      "counted": false
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 164,
+      "turns": 16,
+      "tokens": 12417,
+      "lines": 423,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 119,
+      "turns": 12,
+      "tokens": 9783,
+      "lines": 397,
+      "counted": true
+     }
+    ],
+    "benford-rust": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 297,
+      "turns": 19,
+      "tokens": 17615,
+      "lines": 572,
+      "counted": false
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 3,
+      "seconds": 835,
+      "turns": 57,
+      "tokens": 55884,
+      "lines": 771,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 2705,
+      "turns": 15,
+      "tokens": 15791,
+      "lines": 657,
+      "counted": true
+     }
+    ]
+   },
+   "agent": {
+    "ledger": [
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 13,
+      "turns": 5
+     },
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 23,
+      "turns": 8
+     },
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 30,
+      "turns": 9
+     }
+    ],
+    "shop": [
+     {
+      "visible": "8/8",
+      "hidden": "4/6",
+      "seconds": 30,
+      "turns": 6
+     },
+     {
+      "visible": "8/8",
+      "hidden": "4/6",
+      "seconds": 27,
+      "turns": 5
+     },
+     {
+      "visible": "8/8",
+      "hidden": "4/6",
+      "seconds": 23,
+      "turns": 6
+     }
+    ],
+    "planner": [
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 113,
+      "turns": 7
+     },
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 65,
+      "turns": 14
+     },
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 55,
+      "turns": 11
+     }
+    ],
+    "monorepo": [
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 20,
+      "turns": 6
+     },
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 25,
+      "turns": 8
+     },
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 27,
+      "turns": 6
+     }
+    ]
+   },
+   "decode": [
+    120.2,
+    116.6,
+    120.9
+   ]
+  },
+  {
+   "key": "inkling-oq4e",
+   "label": "Inkling 2 Mini oQ4e",
+   "engine": "oMLX",
+   "contests": {
+    "weather": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 235,
+      "turns": 24,
+      "tokens": 15498,
+      "lines": 644,
+      "counted": true
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 697,
+      "turns": 58,
+      "tokens": 44673,
+      "lines": 699,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 769,
+      "turns": 74,
+      "tokens": 50647,
+      "lines": 838,
+      "counted": true
+     }
+    ],
+    "flappy": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 299,
+      "turns": 17,
+      "tokens": 22641,
+      "lines": 551,
+      "counted": true
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 2,
+      "seconds": 1322,
+      "turns": 59,
+      "tokens": 84297,
+      "lines": 551,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 244,
+      "turns": 10,
+      "tokens": 17925,
+      "lines": 534,
+      "counted": true
+     }
+    ],
+    "benford": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 2,
+      "seconds": 369,
+      "turns": 25,
+      "tokens": 27556,
+      "lines": 427,
+      "counted": false
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 158,
+      "turns": 15,
+      "tokens": 15276,
+      "lines": 465,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 181,
+      "turns": 14,
+      "tokens": 16984,
+      "lines": 388,
+      "counted": true
+     }
+    ],
+    "benford-rust": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 3,
+      "seconds": 2905,
+      "turns": 27,
+      "tokens": 30355,
+      "lines": 630,
+      "counted": false
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 372,
+      "turns": 23,
+      "tokens": 25744,
+      "lines": 631,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 389,
+      "turns": 28,
+      "tokens": 26516,
+      "lines": 682,
+      "counted": true
+     }
+    ]
+   },
+   "agent": {
+    "ledger": [
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 25,
+      "turns": 7
+     },
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 21,
+      "turns": 5
+     },
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 26,
+      "turns": 5
+     }
+    ],
+    "shop": [
+     {
+      "visible": "8/8",
+      "hidden": "6/6",
+      "seconds": 61,
+      "turns": 6
+     },
+     {
+      "visible": "8/8",
+      "hidden": "6/6",
+      "seconds": 60,
+      "turns": 6
+     },
+     {
+      "visible": "8/8",
+      "hidden": "6/6",
+      "seconds": 70,
+      "turns": 10
+     }
+    ],
+    "planner": [
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 90,
+      "turns": 7
+     },
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 120,
+      "turns": 12
+     },
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 96,
+      "turns": 8
+     }
+    ],
+    "monorepo": [
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 23,
+      "turns": 9
+     },
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 19,
+      "turns": 7
+     },
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 21,
+      "turns": 7
+     }
+    ]
+   },
+   "decode": [
+    117.5,
+    109.3,
+    117.8
+   ]
+  },
+  {
+   "key": "mtplx",
+   "label": "Inkling 2 Mini Bare Speed",
+   "engine": "MTPLX",
+   "contests": {
+    "weather": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 256,
+      "turns": 19,
+      "tokens": 20088,
+      "lines": 657,
+      "counted": true
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 534,
+      "turns": 35,
+      "tokens": 41724,
+      "lines": 820,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 264,
+      "turns": 26,
+      "tokens": 21584,
+      "lines": 648,
+      "counted": true
+     }
+    ],
+    "flappy": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 684,
+      "turns": 37,
+      "tokens": 57453,
+      "lines": 570,
+      "counted": true
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 755,
+      "turns": 49,
+      "tokens": 63855,
+      "lines": 650,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 272,
+      "turns": 22,
+      "tokens": 26016,
+      "lines": 631,
+      "counted": true
+     }
+    ],
+    "benford": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 2,
+      "seconds": 205,
+      "turns": 21,
+      "tokens": 19395,
+      "lines": 416,
+      "counted": false
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 183,
+      "turns": 15,
+      "tokens": 19927,
+      "lines": 517,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 271,
+      "turns": 24,
+      "tokens": 28037,
+      "lines": 521,
+      "counted": true
+     }
+    ],
+    "benford-rust": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 2,
+      "seconds": 2812,
+      "turns": 24,
+      "tokens": 25684,
+      "lines": 658,
+      "counted": false
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 419,
+      "turns": 37,
+      "tokens": 40757,
+      "lines": 665,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 609,
+      "turns": 57,
+      "tokens": 50929,
+      "lines": 697,
+      "counted": true
+     }
+    ]
+   },
+   "agent": {
+    "ledger": [
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 26,
+      "turns": 8
+     },
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 23,
+      "turns": 7
+     },
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 23,
+      "turns": 5
+     }
+    ],
+    "shop": [
+     {
+      "visible": "8/8",
+      "hidden": "6/6",
+      "seconds": 81,
+      "turns": 10
+     },
+     {
+      "visible": "8/8",
+      "hidden": "6/6",
+      "seconds": 48,
+      "turns": 5
+     },
+     {
+      "visible": "8/8",
+      "hidden": "6/6",
+      "seconds": 57,
+      "turns": 11
+     }
+    ],
+    "planner": [
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 94,
+      "turns": 10
+     },
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 103,
+      "turns": 11
+     },
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 89,
+      "turns": 9
+     }
+    ],
+    "monorepo": [
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 29,
+      "turns": 6
+     },
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 25,
+      "turns": 7
+     },
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 29,
+      "turns": 9
+     }
+    ]
+   },
+   "decode": null
+  },
+  {
+   "key": "flint11-rec",
+   "label": "Flint 1.1 int4",
+   "engine": "rec",
+   "contests": {
+    "weather": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 2323,
+      "turns": 240,
+      "tokens": 102550,
+      "lines": 571,
+      "counted": true
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 1840,
+      "turns": 150,
+      "tokens": 69608,
+      "lines": 551,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 1542,
+      "turns": 134,
+      "tokens": 91468,
+      "lines": 612,
+      "counted": true
+     }
+    ],
+    "flappy": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 6,
+      "seconds": 2699,
+      "turns": 79,
+      "tokens": 132151,
+      "lines": 465,
+      "counted": true
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 5,
+      "seconds": 1811,
+      "turns": 82,
+      "tokens": 130015,
+      "lines": 450,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 6,
+      "seconds": 2171,
+      "turns": 125,
+      "tokens": 143358,
+      "lines": 473,
+      "counted": true
+     }
+    ],
+    "benford": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 2,
+      "seconds": 541,
+      "turns": 58,
+      "tokens": 55982,
+      "lines": 390,
+      "counted": false
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 608,
+      "turns": 42,
+      "tokens": 64450,
+      "lines": 461,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 462,
+      "turns": 42,
+      "tokens": 51765,
+      "lines": 445,
+      "counted": true
+     }
+    ],
+    "benford-rust": [
+     {
+      "rep": 1,
+      "passed": true,
+      "rounds": 7,
+      "seconds": 6666,
+      "turns": 122,
+      "tokens": 128036,
+      "lines": 1017,
+      "counted": false
+     },
+     {
+      "rep": 2,
+      "passed": true,
+      "rounds": 2,
+      "seconds": 3409,
+      "turns": 102,
+      "tokens": 85676,
+      "lines": 855,
+      "counted": true
+     },
+     {
+      "rep": 3,
+      "passed": true,
+      "rounds": 1,
+      "seconds": 1044,
+      "turns": 103,
+      "tokens": 82227,
+      "lines": 806,
+      "counted": true
+     }
+    ]
+   },
+   "agent": {
+    "ledger": [
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 25,
+      "turns": 10
+     },
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 16,
+      "turns": 9
+     },
+     {
+      "visible": "8/8",
+      "hidden": "5/5",
+      "seconds": 15,
+      "turns": 8
+     }
+    ],
+    "shop": [
+     {
+      "visible": "8/8",
+      "hidden": "6/6",
+      "seconds": 71,
+      "turns": 12
+     },
+     {
+      "visible": "8/8",
+      "hidden": "6/6",
+      "seconds": 85,
+      "turns": 18
+     },
+     {
+      "visible": "8/8",
+      "hidden": "6/6",
+      "seconds": 55,
+      "turns": 13
+     }
+    ],
+    "planner": [
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 120,
+      "turns": 19
+     },
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 76,
+      "turns": 12
+     },
+     {
+      "visible": "8/8",
+      "hidden": "7/7",
+      "seconds": 85,
+      "turns": 13
+     }
+    ],
+    "monorepo": [
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 22,
+      "turns": 11
+     },
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 20,
+      "turns": 13
+     },
+     {
+      "visible": "7/7",
+      "hidden": "6/6",
+      "seconds": 27,
+      "turns": 11
+     }
+    ]
+   },
+   "decode": [
+    225.3,
+    218.9,
+    227.4
+   ]
+  }
+ ]
+}

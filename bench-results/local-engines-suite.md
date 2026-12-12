@@ -1,14 +1,16 @@
-# Local coding agents on a Mac Studio M5 Max: 3 repetitions, four setups (2026-12-07)
+# Local coding agents on a Mac Studio M5 Max: 3 repetitions, four setups (2026-12-12)
 
 ## TL;DR
 
-Four local model setups ran the same eight coding tasks through the same agent (pi) on one Mac Studio M5 Max with 64 GB, three times each. All four finished every contest task. What differs is how long it took, how many times the agent had to be sent back, and whether the code was right on tests it never saw.
+I ran the same eight coding tasks through one agent (pi) on four local setups, on a Mac Studio M5 Max with 64 GB. Every setup ran every task three times. All four finished every contest task. They differ in how long they took, how often the agent had to be sent back, and whether the code held up on tests it never saw.
 
-- **Qwen4-35B-A3B on oMLX is the quickest to a working result** (weather app in 256 s, Flappy Bird in 177 s, Benford page in 142 s), but it misses two of six hidden shop tests in every run.
-- **Inkling 2 Mini passes every hidden test** and is fast enough: 21–96 s on the harder agent tasks, and on the Benford-with-Rust task 380 s (oMLX) and 514 s (MTPLX).
-- **Flint 1.1 on rec decodes almost twice as fast as the others (225 vs 118–125 tokens/s) and still finishes the app tasks last.** The weather app took 1,840 s against 256 s for Qwen4, and Flappy Bird 2,171 s against 177 s. It wrote about 8 times the output tokens and needed 5–6 rounds on Flappy Bird. Tokens per second tells you little about time to a working result.
-- **Inkling on oMLX and on MTPLX could not be told apart.** Run-to-run spread within one setup was larger than the gap between the two engines.
-- **Splash was dropped.** After two repetitions of Flint 1.1 on it, with 45-minute round timeouts and up to 7 rounds on Flappy Bird, it was judged impractical and removed.
+Qwen4-35B-A3B on oMLX got to a working app fastest: the weather app in 256 s, Flappy Bird in 177 s, the Benford page in 142 s. It also failed two of the six hidden shop tests in every run.
+
+Inkling 2 Mini passed every hidden test. The harder agent tasks took it 21 to 96 s, and the Benford page with a Rust backend took 380 s on oMLX and 514 s on MTPLX. I could not separate oMLX from MTPLX: the spread inside each setup was larger than the gap between them.
+
+Flint 1.1 on rec decodes at 225 tokens/s against 118 to 125 for the others, and it still finished the app tasks last. The weather app took 1,840 s (Qwen4: 256 s) and Flappy Bird 2,171 s (Qwen4: 177 s). It wrote about eight times as many output tokens and needed five or six rounds on Flappy Bird. Decode speed told me little about how long a working app takes.
+
+Splash, the second engine I tried for Flint, is out of the suite. After two repetitions it had 45-minute round timeouts and up to seven rounds on Flappy Bird, and I judged it impractical.
 
 ## What to run
 
@@ -20,12 +22,12 @@ Four local model setups ran the same eight coding tasks through the same agent (
 | A reason to switch engines for Inkling | None found | MTPLX decoded at 125 tokens/s against 118 on oMLX and finished tasks no more reliably; oMLX is the simpler install |
 | Splash with Flint | Not recommended | Dropped after two repetitions as impractical |
 
-Two things about running these yourself. Check swap before a long run. It sat at 6–9 GB for most runs, but reached 16–25 GB during some Flint runs and once because an engine process had been left running; the cause of the Flint spikes was not established. Those runs were repeated and the times barely moved (Flint weather median 1,967 s before, 1,840 s after; Flappy Bird 2,699 s and 2,171 s), so Flint's slowness is not paging. And agents leave processes behind; the weather agents started probe programs that were still running hours later.
+Two practical notes. Check swap before a long run. It sat at 6 to 9 GB for most runs, but reached 16 to 25 GB during some Flint runs, and once because an engine process had been left running. I did not find out what caused the Flint spikes. I repeated those runs and the times barely moved (Flint weather median 1,967 s before, 1,840 s after; Flappy Bird 2,699 s and 2,171 s), so paging does not explain Flint being slow. Also, agents leave processes behind: the weather agents started probe programs that were still running hours later.
 
 ## About this test
 
 
-If you leave a local model alone with a coding agent, does working software come out, how fast, and how often does it need to be sent back? This page answers that for four model and engine setups on one Mac Studio M5 Max (64 GB), using eight tasks that each stand in for a different kind of everyday coding work. Every run is judged by an automated check the model never sees, not by how the result looks to a reader. The agent is [pi](https://github.com/badlogic/pi-mono) throughout; Junie is covered separately because it is a different agent.
+This page asks whether a local model can finish everyday coding work on its own, how long that takes, and how often the agent has to be sent back. It covers four model and engine setups on one Mac Studio M5 Max (64 GB) and eight tasks, each standing in for a different kind of work. An automated check the model never sees judges every run, so how the result looks to a reader does not matter. The agent is [pi](https://github.com/badlogic/pi-mono) throughout. Junie is covered separately because it is a different agent.
 
 ## What each task tells you in practice
 
@@ -39,12 +41,7 @@ If you leave a local model alone with a coding agent, does working software come
 | **Benford visualizer** | A single page that parses pasted numbers, counts first digits and charts them against Benford's law | Data handling with an exact numerical spec and awkward input (exponents, zeros, junk tokens) | Its numbers match an independent calculation on six inputs, and the chart redraws |
 | **Benford with a Rust backend** | The same page, but a standard-library-only Rust server does the work behind a JSON API | A small full-stack feature: a backend, an API contract, a page that calls it, offline build, speed | The API is right on one million numbers inside 8 s and the page really uses it |
 
-How to read the tables:
-
-- **Passed** counts runs that reached the gate in the allowed rounds (12 rounds or 3 hours). A model saying "done" never counts; only the gate does.
-- **Rounds** is how many times the model had to be sent back with the gate's complaint. 1 means it shipped on the first try, which is what you want from an unattended agent.
-- **Time** is wall-clock seconds from start to a passing gate, including every retry. It is the number a developer waiting for the result feels.
-- Cells show the median and, in brackets, the range over the repetitions. No cell is a best run.
+Passed counts the runs that reached the gate within the allowed rounds (12 rounds or 3 hours). A model saying "done" never counts. Rounds is how many times the model was sent back with the gate's complaint, so 1 means it shipped on the first try. Time is wall-clock seconds from start to a passing gate, retries included. Cells show the median, with the range over the repetitions in brackets. No cell is a best run.
 
 ## Agent tasks
 
@@ -143,7 +140,7 @@ Five generations of a fixed prompt per setup, one engine running at a time. Toke
 
 ## Run health
 
-Swap was sampled at the start and end of each contest (29 finished runs sampled). Normal use was 6-9 GB.
+Swap was sampled at the start and end of each contest (57 finished runs sampled). Normal use was 6-9 GB.
 5 runs ended with more than 12 GB of swap in use, all of them Flint 1.1 on rec. A run that pages says little about the model, so those runs were set aside and repeated; the tables hold only the repeats.
 
 Engine versions: oMLX 0.8.5; MTPLX 2.13.0; rec 0.1.3; Splash, disqualified 1.6.0; pi 1.6.0.
@@ -151,7 +148,7 @@ Engine versions: oMLX 0.8.5; MTPLX 2.13.0; rec 0.1.3; Splash, disqualified 1.6.0
 ## JetBrains Junie Local (separate harness)
 
 
-[JetBrains Junie](https://junie.jetbrains.com) ships its own local engine and model ("Junie Local": Qwen3.8/3.6 blend, 4-bit MLX). It is a different agent and a different model from the four setups above, so these numbers are not comparable with them. Junie refuses headless runs on locally served models, so the harness drives its interactive terminal UI inside a Rex block with `--brave` (always allow). Two consequences: turn and tool counts are not available, and a run's time is inflated whenever the interface does not print its completion marker, because the harness then waits out the 45-minute round timeout before running the gate. The weather and flappy times below are mostly that wait, not the model's working time. The run was stopped after two repetitions because of its length.
+[JetBrains Junie](https://junie.jetbrains.com) ships its own local engine and model ("Junie Local": Qwen3.8/3.6 blend, 4-bit MLX). Both the agent and the model differ from the four setups above, so the numbers cannot be compared with them. Junie refuses headless runs on locally served models, so the harness drives its interactive terminal UI inside a Rex block with `--brave` (always allow). That means turn and tool counts are not available. It also means a run's time is inflated whenever the interface does not print its completion marker, because the harness then waits out the 45-minute round timeout before running the gate. The weather and Flappy Bird times below are mostly that wait, not the model's working time. I stopped the run after two repetitions because it took so long.
 
 | Task | Run | Result | Time (s) |
 |---|---|---|---|
@@ -163,21 +160,39 @@ Engine versions: oMLX 0.8.5; MTPLX 2.13.0; rec 0.1.3; Splash, disqualified 1.6.0
 
 ## How it was run
 
-- **Machine:** Mac Studio M5 Max, 64 GB. One engine holds the GPU at a time; the suite stops the previous engine, waits for it to exit and then starts the next. The Mac stayed awake under `caffeinate`.
-- **Agent:** pi in print mode, one session per run, resumed with the gate's complaint when a round fails. Limits: 12 rounds, 3 hours, 45 minutes per round.
-- **Engines and models:** oMLX (Qwen4-35B-A3B oQ4e and Inkling 2 Mini oQ4e, both with their MTP heads), MTPLX (Inkling 2 Mini Bare Speed, the baseline for Inkling's native MTP head), rec (Flint 1.1 int4, Recursive's runtime, 262,144-token context) and Splash (Flint 1.1 UD-Q4_K_XL GGUF with Flint's DFlash2 draft, 262,144-token context). Splash supports Qwen3.x and Flint, not Qwen4 or Inkling, so Flint is the one model measured on two engines.
-- **Not used:** Ollama. It was the first setup measured on this machine and is now treated as a fallback, so it is not repeated here; [the earlier page](qwen4-vs-inkling) has it.
-- **Gates:** every task has a gate (`agent-bench/<task>/gate.sh`) that opens the result in real Chrome or builds and launches the app. The gates, prompts and references are in the repository.
+The machine is a Mac Studio M5 Max with 64 GB. Only one engine holds the GPU at a time: the suite stops the previous engine, waits for it to exit and then starts the next. The Mac stayed awake under `caffeinate`.
+
+The agent is pi in print mode, one session per run, resumed with the gate's complaint when a round fails. The limits are 12 rounds, 3 hours in total and 45 minutes per round.
+
+The engines and models:
+
+- oMLX runs Qwen4-35B-A3B oQ4e and Inkling 2 Mini oQ4e, both with their MTP heads.
+- MTPLX runs Inkling 2 Mini Bare Speed, the baseline for Inkling's native MTP head.
+- rec, Recursive's runtime, runs Flint 1.1 int4 with a 262,144-token context.
+- Splash ran Flint 1.1 UD-Q4_K_XL (GGUF) with Flint's DFlash2 draft, also at 262,144 tokens. Splash supports Qwen3.x and Flint but not Qwen4 or Inkling, so Flint is the one model measured on two engines.
+
+Ollama is not in this suite. It was the first setup I measured on this machine and I now treat it as a fallback, so I did not repeat it; [the earlier page](qwen4-vs-inkling) has it.
+
+Every task has a gate (`agent-bench/<task>/gate.sh`) that opens the result in real Chrome, or builds and launches the app. The gates, prompts and references are in the repository.
 
 ## Caveats
 
-- **Gate history.** The Benford gates were corrected while the first repetition ran: empty input no longer demands verdict text, the chart is captured with an element screenshot (an earlier fixed clip missed a chart below the fold and called two different charts identical), and a dropped connection reports a message instead of a traceback. Each change only loosens a check, so a page that passed earlier still passes, but round counts and times of repetition 1 are inflated for setups that hit a false failure. The Benford tables therefore take time, turns, tokens and lines from repetitions 2 onward when they exist.
-- **Discarded and rerun.** MTPLX's first attempt at repetition 2 failed in seconds on every task because its server was starved of memory by a leftover engine process. Six Flint 1.1 (rec) runs (weather and Flappy Bird in repetition 2; weather, Flappy Bird, Benford and Benford with Rust in repetition 3) had 12-25 GB of swap in use at the start or the end, against 6-9 GB elsewhere, so they were set aside and repeated; only the repeats are in the tables. Repetition 1 of Flint on rec has no swap record, because sampling started after it ran.
-- **The setups differ in more than one thing.** Models, quantizations and engines change together, and the context window was 64k tokens for Qwen4 and 256k for Inkling and Flint. The page compares setups someone might actually run; it does not isolate the effect of any one factor except Inkling on oMLX against MTPLX.
-- **Round counts of the Benford tasks in repetition 1** were inflated by the gate problems above, which is why some setups show 2 or 3 rounds there.
-- **Small samples.** Three repetitions per cell at most, one machine, one night. A median over three runs shows a pattern, not a ranking with error bars.
-- **The tasks are small.** They show whether an unattended local agent can finish bounded work, not how it behaves on a large codebase.
+### Gate history
+
+I corrected the Benford gates while repetition 1 was running. Empty input no longer demands verdict text. The chart is captured with an element screenshot, because an earlier fixed clip missed a chart below the fold and called two different charts identical. A dropped connection now reports a message instead of a traceback. Each change only loosens a check, so a page that passed earlier still passes, but round counts and times in repetition 1 are inflated for setups that hit a false failure. That is why some setups show 2 or 3 rounds there, and why the Benford tables take time, turns, tokens and lines from repetition 2 onward when it exists.
+
+### Discarded and rerun
+
+MTPLX's first attempt at repetition 2 failed in seconds on every task, because a leftover engine process had starved its server of memory. Six Flint 1.1 (rec) runs had 12 to 25 GB of swap in use at the start or the end, against 6 to 9 GB elsewhere: weather and Flappy Bird in repetition 2, and weather, Flappy Bird, Benford and Benford with Rust in repetition 3. I set those aside and repeated them, so only the repeats are in the tables. Repetition 1 of Flint on rec has no swap record, because sampling started after it ran.
+
+### The setups differ in more than one thing
+
+Models, quantizations and engines change together, and the context window was 64k tokens for Qwen4 and 256k for Inkling and Flint. The page compares setups someone might actually run. The only single-factor comparison in it is Inkling on oMLX against MTPLX.
+
+### Small samples and small tasks
+
+Each cell has three repetitions at most, from one machine in one night. A median over three runs shows a pattern, not a ranking with error bars. The tasks are also small: they show whether an unattended local agent can finish bounded work, not how it behaves on a large codebase.
 
 ## Splash with Flint 1.1 was dropped
 
-Flint 1.1 (Q4_K_XL GGUF with its DFlash2 draft) on Splash ran repetitions 1 and 2 and was then removed from the suite as impractical: weather took 1,313-3,534 s, Flappy Bird needed up to 7 rounds, and the repetition 2 Benford with Rust backend run hit a 45-minute round timeout and was stopped unfinished. It was not run on the hard tasks or the decode-speed test, and its repetition 3 was cancelled. Its rows stay in the tables, labelled, for the record. Two runs per cell is too few to say how it compares with rec, and this page does not claim to.
+Flint 1.1 (Q4_K_XL GGUF with its DFlash2 draft) on Splash ran repetitions 1 and 2, and I then removed it from the suite as impractical. Weather took 1,313 to 3,534 s, Flappy Bird needed up to 7 rounds, and the repetition 2 Benford with Rust backend run hit a 45-minute round timeout and was stopped unfinished. I did not run it on the hard tasks or the decode-speed test, and I cancelled repetition 3. Its rows stay in the tables, labelled, for the record. Two runs per cell is too few to say how it compares with rec, and this page does not claim to.

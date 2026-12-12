@@ -4,3 +4,6 @@ bench-out/
 _site/
 .build/
 target/
+
+site/node_modules/
+site/dist/

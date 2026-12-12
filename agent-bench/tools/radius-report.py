@@ -121,7 +121,24 @@ def read(name):
     return open(os.path.join(HERE, name)).read().rstrip()
 
 
+def export_json(path):
+    """Structured copy of the tables for the site's charts."""
+    out = {"generated": str(date.today()), "models": []}
+    for key, label, price in MODELS:
+        contests = {}
+        for task, _ in CONTESTS:
+            c = contest(task, key)
+            if c:
+                contests[task] = {"passed": c[0], "rounds": c[1], "seconds": c[2], "turns": c[3], "tokens": c[4], "cost": c[5], "capped": c[2] >= 2700}
+        agent = {t: {"visible": v[0], "hidden": v[1], "seconds": v[2], "turns": v[3]} for t, v in agent_rows(key).items()}
+        out["models"].append({"key": key, "label": label, "price": price, "contests": contests, "agent": agent})
+    json.dump(out, open(path, "w"), indent=1)
+
+
 def main():
+    if "--json" in sys.argv:
+        export_json(sys.argv[sys.argv.index("--json") + 1])
+        return
     print(f"# Hosted open-weight models on Radius, same coding-agent suite: one run each ({date.today()})\n")
     print(read("radius-summary.md"))
     print("\n## About this test\n")
