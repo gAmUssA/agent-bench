@@ -18,6 +18,7 @@ export function Header({ section }: { section: Section | null }) {
         <Link href={BASE} className="brand">
           agent<span>-</span>bench
         </Link>
+        <div className="nav-scroll">
         <GlassTabs<Section>
           aria-label="Sections"
           size="md"
@@ -30,6 +31,7 @@ export function Header({ section }: { section: Section | null }) {
             { value: 'archive', label: 'Archive' },
           ]}
         />
+        </div>
       </div>
     </header>
   )
