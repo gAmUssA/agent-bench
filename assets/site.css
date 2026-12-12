@@ -124,3 +124,7 @@ h2.group { font-size: 1.15rem; margin: 2.4em 0 0; }
 .svg-t1 { fill: var(--ink); font: 600 15px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; } .svg-t2 { fill: var(--ink-2); font: 12.5px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
 .svg-t3 { fill: var(--ink-3); font: 600 11px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; letter-spacing: 0.08em; }
 @media (max-width: 640px) { .stats { grid-template-columns: repeat(2, 1fr); } .hero h1 { font-size: 2rem; } }
+
+th { white-space: normal; }
+#machine td { white-space: normal; }
+td:last-child { white-space: normal; min-width: 8em; }

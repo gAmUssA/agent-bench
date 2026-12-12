@@ -14,6 +14,12 @@ title: Home
 <strong>Your mileage may vary.</strong> Everything here ran on one Mac Studio (M5 Max, 64 GB). The local setups ran three times each, the hosted models once. Other chips, software versions or tasks will give different results, and run-to-run spread is large, so treat small gaps as ties. If you think a result is wrong, <a href="https://github.com/gAmUssA/agent-bench/issues/new?template=result-looks-wrong.yml">open an issue</a>.
 </aside>
 
+<h2 id="results" class="group" style="margin-top:2em">Current results</h2>
+<ul class="grid current">
+<li><a href="bench-results/local-engines-suite"><span class="badge now">Current</span><strong>Local coding agents, four setups</strong><span>Eight tasks, three runs each: Qwen4, Inkling 2 Mini and Flint 1.1 on oMLX, MTPLX and rec, with screenshots</span></a></li>
+<li><a href="bench-results/hosted-models-radius"><span class="badge now">Current</span><strong>Hosted models on Radius</strong><span>Seven models, including free Flint, on the same suite: speed, cost and what they built</span></a></li>
+</ul>
+
 <section class="card" id="recommendations">
 <h2>What to run</h2>
 <ul class="recs">
@@ -53,7 +59,7 @@ title: Home
 
 Median seconds to a passing app, three runs each. Detail, every run and screenshots: [Local coding agents](bench-results/local-engines-suite).
 
-| Setup | Weather app | Flappy Bird | Benford page | Benford + Rust | Hidden tests, harder tasks |
+| Setup | Weather app | Flappy Bird | Benford page | Benford + Rust | Hidden tests |
 |---|---|---|---|---|---|
 | Qwen4-35B-A3B, oMLX | 256 | 177 | 142 | 1,770 | shop 4/6 every run |
 | Inkling 2 Mini, oMLX | 697 | 299 | 170 | 380 | all passed |
@@ -64,7 +70,7 @@ Median seconds to a passing app, three runs each. Detail, every run and screensh
 
 Seconds to a passing app, one run each, and the list-price cost of the four builds. Times include network and provider queueing. Detail and screenshots: [Hosted models on Radius](bench-results/hosted-models-radius).
 
-| Model | Weather app | Flappy Bird | Benford page | Benford + Rust | Cost of the four |
+| Model | Weather app | Flappy Bird | Benford page | Benford + Rust | Cost, 4 builds |
 |---|---|---|---|---|---|
 | GLM-5.3 Flash | 233 | 79 | 69 | 146 | $0.06 |
 | DeepSeek V4.1 Flash | 270 | 495 | 170 | 221 | $0.20 |
@@ -90,12 +96,6 @@ Seconds to a passing app, one run each, and the list-price cost of the four buil
 </table>
 </section>
 
-<h2 id="results" class="group">Current results</h2>
-<ul class="grid current">
-<li><a href="bench-results/local-engines-suite"><span class="badge now">Current</span><strong>Local coding agents, four setups</strong><span>Eight tasks, three runs each: Qwen4, Inkling 2 Mini and Flint 1.1 on oMLX, MTPLX and rec, with screenshots</span></a></li>
-<li><a href="bench-results/hosted-models-radius"><span class="badge now">Current</span><strong>Hosted models on Radius</strong><span>Seven models, including free Flint, on the same suite: speed, cost and what they built</span></a></li>
-</ul>
-
 <h2 class="group">Earlier comparisons</h2>
 <p class="group-note">Still accurate for what they measured, but the current pages cover the same ground with more runs.</p>
 <ul class="grid">
@@ -106,7 +106,7 @@ Seconds to a passing app, one run each, and the list-price cost of the four buil
 </ul>
 
 <section class="archive" id="archive">
-<svg class="banner" viewBox="0 0 880 210" role="img" aria-label="Five Apple Silicon machines recorded in November 2026: M1 Max 64 GB, M2 Pro 32 GB, M3 Pro 36 GB, M5 Max 36 GB, M5 Max 64 GB"><defs><pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" class="svg-hatch" stroke-width="1.2"/></pattern></defs><rect width="880" height="210" class="svg-bg"/><rect width="880" height="210" fill="url(#hatch)" opacity="0.55"/><text x="30" y="38" class="svg-t3">ARCHIVE · RECORDED 2026-11-24</text><line x1="30" y1="128" x2="850" y2="128" class="svg-line" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/><rect x="30" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><circle cx="48" cy="128" r="4" class="svg-chip" stroke-width="1.5"/><text x="46" y="104" class="svg-t3">M1 MAX</text><text x="46" y="138" class="svg-t1" style="font-size:24px">64 GB</text><text x="46" y="162" class="svg-t2">one-shot and agent</text><rect x="196" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><circle cx="214" cy="128" r="4" class="svg-chip" stroke-width="1.5"/><text x="212" y="104" class="svg-t3">M2 PRO</text><text x="212" y="138" class="svg-t1" style="font-size:24px">32 GB</text><text x="212" y="162" class="svg-t2">one-shot</text><rect x="362" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><circle cx="380" cy="128" r="4" class="svg-chip" stroke-width="1.5"/><text x="378" y="104" class="svg-t3">M3 PRO</text><text x="378" y="138" class="svg-t1" style="font-size:24px">36 GB</text><text x="378" y="162" class="svg-t2">one-shot</text><rect x="528" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><circle cx="546" cy="128" r="4" class="svg-chip" stroke-width="1.5"/><text x="544" y="104" class="svg-t3">M5 MAX</text><text x="544" y="138" class="svg-t1" style="font-size:24px">36 GB</text><text x="544" y="162" class="svg-t2">one-shot</text><rect x="694" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><circle cx="712" cy="128" r="4" class="svg-chip" stroke-width="1.5"/><text x="710" y="104" class="svg-t3">M5 MAX</text><text x="710" y="138" class="svg-t1" style="font-size:24px">64 GB</text><text x="710" y="162" class="svg-t2">one-shot and agent</text></svg>
+<svg class="banner" viewBox="0 0 880 210" role="img" aria-label="Five Apple Silicon machines recorded in November 2026: M1 Max 64 GB, M2 Pro 32 GB, M3 Pro 36 GB, M5 Max 36 GB, M5 Max 64 GB"><defs><pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="14" class="svg-hatch" stroke-width="1.2"/></pattern></defs><rect width="880" height="210" class="svg-bg"/><rect width="880" height="210" fill="url(#hatch)" opacity="0.55"/><text x="30" y="38" class="svg-t3">ARCHIVE · RECORDED 2026-11-24</text><line x1="30" y1="128" x2="850" y2="128" class="svg-line" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round"/><rect x="30" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><text x="46" y="104" class="svg-t3">M1 MAX</text><text x="46" y="138" class="svg-t1" style="font-size:24px">64 GB</text><text x="46" y="162" class="svg-t2">one-shot and agent</text><rect x="196" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><text x="212" y="104" class="svg-t3">M2 PRO</text><text x="212" y="138" class="svg-t1" style="font-size:24px">32 GB</text><text x="212" y="162" class="svg-t2">one-shot</text><rect x="362" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><text x="378" y="104" class="svg-t3">M3 PRO</text><text x="378" y="138" class="svg-t1" style="font-size:24px">36 GB</text><text x="378" y="162" class="svg-t2">one-shot</text><rect x="528" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><text x="544" y="104" class="svg-t3">M5 MAX</text><text x="544" y="138" class="svg-t1" style="font-size:24px">36 GB</text><text x="544" y="162" class="svg-t2">one-shot</text><rect x="694" y="76" width="148" height="104" rx="12" class="svg-chip" stroke-width="1.2"/><text x="710" y="104" class="svg-t3">M5 MAX</text><text x="710" y="138" class="svg-t1" style="font-size:24px">64 GB</text><text x="710" y="162" class="svg-t2">one-shot and agent</text></svg>
 <div class="body">
 <h2>Archive</h2>
 <p class="group-note">One-shot and early agent runs from November 2026, on the Macs I had then. They are kept for the record and are not updated.</p>
