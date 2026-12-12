@@ -155,7 +155,7 @@ td:first-child { min-width: 13em; }
 .ctl > * { flex: none; }
 .brand { white-space: nowrap; }
 .site-header .wrap { flex-wrap: wrap; row-gap: 8px; }
-.site-header .wrap > :last-child { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.nav-scroll { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 @media (max-width: 640px) {
   .rtrack { height: 52px; }
   .rtrack .val { left: 0 !important; top: 30px; }

@@ -85,7 +85,9 @@ function Chart() {
           <h2>Time to a working app</h2>
           <p className="sub">Seconds from start until the app builds, opens and passes the check. Shorter is faster.</p>
         </div>
+        <div className="ctl">
         <GlassTabs<TaskId> aria-label="Task" size="md" value={task} onValueChange={setTask} options={TASKS.map((t) => ({ value: t.id, label: t.label }))} />
+        </div>
       </div>
       <p className="group"><i /> Local, median of 3 runs</p>
       <ul className="bars" aria-label="Local setups">{LOCAL.map((b) => row(b, 'local'))}</ul>
