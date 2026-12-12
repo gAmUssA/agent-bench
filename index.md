@@ -3,47 +3,53 @@ title: Home
 ---
 
 <section class="hero">
-<h1>Local models, graded as agents</h1>
-<p class="lead">Benchmarks for local models on Apple Silicon: how fast a model decodes, and whether it can finish real edit-and-test tasks inside an agent harness. The grader compiles and runs the output, and hidden tests catch cheating, so a pass means the code worked.</p>
-<div class="btns"><a class="btn" href="#latest">Latest results</a><a class="btn ghost" href="https://github.com/gAmUssA/agent-bench">View on GitHub</a></div>
+<h1>Coding agents, graded on real tasks</h1>
+<p class="lead">Local and hosted models, each given the same coding jobs through one agent (pi) and graded by running the result. Small Python fixes are judged by hidden tests the model never sees. Weather app, Flappy Bird and Benford's law pages are built from nothing and checked by a bot. A pass means the code worked.</p>
+<div class="btns"><a class="btn" href="#recommendations">What to run</a><a class="btn ghost" href="https://github.com/gAmUssA/agent-bench">View on GitHub</a></div>
 </section>
 
 <aside class="notice">
-<strong>Your mileage may vary.</strong> These numbers come from one Mac Studio (M5 Max, 64 GB), one day, 3 runs per setup and three small Python tasks. Other chips, memory sizes, software versions or tasks will give different results, and run-to-run spread is large. If you think a result is wrong, <a href="https://github.com/gAmUssA/agent-bench/issues/new?template=result-looks-wrong.yml">open an issue</a>.
+<strong>Your mileage may vary.</strong> Everything here ran on one Mac Studio (M5 Max, 64 GB). The local setups ran three times each, the hosted models once. Other chips, software versions or tasks will give different results, and run-to-run spread is large, so treat small gaps as ties. If you think a result is wrong, <a href="https://github.com/gAmUssA/agent-bench/issues/new?template=result-looks-wrong.yml">open an issue</a>.
 </aside>
 
 <section class="card" id="recommendations">
-<h2>Recommendations</h2>
+<h2>What to run</h2>
 <ul class="recs">
-<li><strong>Best Inkling 2 Mini setup: MTPLX.</strong> Every test passed, 188 s median for the three agent tasks, 125 tok/s decode. Its memory guard refuses work when RAM is tight, so stop other model servers first.</li>
-<li><strong>Fastest overall: Flint on rec.</strong> 233 tok/s decode and 132 s. It is a different model, and it missed a hidden test in 2 of 3 runs, so check what it writes.</li>
-<li><strong>Easiest: oMLX 0.8.3.</strong> A Mac app with an OpenAI-compatible server. Every test passed, 247 s, about a third slower than MTPLX.</li>
-<li><strong>Slowest: Unsloth llama.cpp.</strong> 52 tok/s and 375–405 s. Pick it for GGUF portability, not speed. Longer context (256k) cost no extra time here.</li>
+<li><strong>Local, default: Inkling 2 Mini on oMLX.</strong> Passed all 12 contest runs and every hidden test. oMLX is a Mac app with an OpenAI-compatible server, the simplest install. MTPLX gave the same results; the difference between them was smaller than run-to-run spread.</li>
+<li><strong>Local, shortest wait: Qwen4-35B-A3B on oMLX.</strong> Quickest to a working app, but it missed 2 of 6 hidden shop tests in every run. Read its diff.</li>
+<li><strong>Local, Flint 1.1 on rec:</strong> decodes about twice as fast as the others and still finishes app builds last (weather app 1,840 s against 256 s for Qwen4). Use it for small bounded fixes.</li>
+<li><strong>Hosted, default: GLM-5.3 Flash on Radius.</strong> Passed everything; four app builds in 69–233 s each for $0.06 at list price.</li>
+<li><strong>Hosted, bigger model: Kimi K3.1 Pro.</strong> Passed everything in one round, 179–368 s per contest, about $1 for the four.</li>
+<li><strong>Flint, free on Radius:</strong> fine for small fixes; it failed the weather build and ran into the round limit on the web tasks.</li>
 </ul>
 </section>
 
-<section class="card" id="latest">
-<h2>Inkling 2 Mini, five ways to run it</h2>
-<p class="sub">Median wall time for three agent tasks (ledger, shop, planner), pi harness, 3 runs each. Shorter is faster.</p>
-<ul class="bars" aria-label="Median total seconds per setup">
-<li title="Runs: 146, 131, 132 s"><div class="name">Flint 40B-A2.5B<small>rec, 262k context</small></div><div class="track"><div class="bar" style="width:26.4%"></div><span class="val">132 s · 131–146</span></div></li>
-<li title="Runs: 188, 254, 169 s"><div class="name">MTPLX 2.13<small>Bare Speed, 749k context</small></div><div class="track"><div class="bar" style="width:37.6%"></div><span class="val">188 s · 169–254</span></div></li>
-<li title="Runs: 250, 247, 212 s"><div class="name">oMLX 0.8.3<small>oQ4e-mtp, 262k context</small></div><div class="track"><div class="bar" style="width:49.4%"></div><span class="val">247 s · 212–250</span></div></li>
-<li title="Runs: 375, 397, 356 s"><div class="name">Unsloth llama.cpp<small>256k context</small></div><div class="track"><div class="bar" style="width:75%"></div><span class="val">375 s · 356–397</span></div></li>
-<li title="Runs: 405, 406, 394 s"><div class="name">Unsloth llama.cpp<small>64k context</small></div><div class="track"><div class="bar" style="width:81%"></div><span class="val">405 s · 394–406</span></div></li>
-</ul>
-<p class="note">Labels show the median, then the range across 3 runs. Bars start at zero.</p>
-</section>
+## Local models on a 64 GB Mac
 
-| Setup | Median total | Greedy decode | Hidden tests |
-|---|---|---|---|
-| Flint 40B-A2.5B (rec) | 132 s | 233 tok/s | 1 of 3 runs clean; 2 missed 1 of 6 shop tests |
-| MTPLX 2.13 Bare Speed | 188 s | 125 tok/s | all passed |
-| oMLX 0.8.3 | 247 s | 75 tok/s | all passed |
-| Unsloth `llama.cpp`, 256k | 375 s | 52 tok/s | all passed |
-| Unsloth `llama.cpp`, 64k | 405 s | 52 tok/s | all passed |
+Median seconds to a passing app, three runs each. Detail, every run and screenshots: [Local coding agents](bench-results/local-engines-suite).
 
-Method, versions and per-run numbers: [Inkling 2 Mini setups compared](bench-results/inkling-2-mini-m5-max-studio).
+| Setup | Weather app | Flappy Bird | Benford page | Benford + Rust | Hidden tests, harder tasks |
+|---|---|---|---|---|---|
+| Qwen4-35B-A3B, oMLX | 256 | 177 | 142 | 1,770 | shop 4/6 every run |
+| Inkling 2 Mini, oMLX | 697 | 299 | 170 | 380 | all passed |
+| Inkling 2 Mini, MTPLX | 264 | 684 | 227 | 514 | all passed |
+| Flint 1.1, rec | 1,840 | 2,171 | 535 | 2,226 | all passed |
+
+## Hosted models on Radius
+
+Seconds to a passing app, one run each, and the list-price cost of the four builds. Times include network and provider queueing. Detail and screenshots: [Hosted models on Radius](bench-results/hosted-models-radius).
+
+| Model | Weather app | Flappy Bird | Benford page | Benford + Rust | Cost of the four |
+|---|---|---|---|---|---|
+| GLM-5.3 Flash | 233 | 79 | 69 | 146 | $0.06 |
+| DeepSeek V4.1 Flash | 270 | 495 | 170 | 221 | $0.20 |
+| Kimi K3.1 Pro | 368 | 273 | 179 | 242 | $0.97 |
+| Kimi K3 | 378 | 222 | 199 | 273 | $1.08 |
+| Mistral Large 4 | 604 | 917 | 1,236 | 580 | $0.95 |
+| GLM-5.3 | 233 | 864 | 284 | 399 | $1.42 |
+| Flint (free) | failed | 2,710* | 2,704* | 2,705* | free |
+
+\* stopped at the 2,700 s round limit; the app passed the check but the agent never finished.
 
 <section class="card" id="machine">
 <h2>Test machine</h2>
@@ -53,8 +59,8 @@ Method, versions and per-run numbers: [Inkling 2 Mini setups compared](bench-res
 <tr><td>Chip</td><td>Apple M5 Max · 18 CPU cores (6 Super + 12 Performance) · 40 GPU cores</td></tr>
 <tr><td>Memory</td><td>64 GB unified</td></tr>
 <tr><td>OS</td><td>macOS 27.0.1</td></tr>
-<tr><td>Harness</td><td>pi 1.6.0</td></tr>
-<tr><td>Memory pressure</td><td>About 26 GB of swap in use during the runs, left over from earlier sessions. See the method page.</td></tr>
+<tr><td>Harness</td><td>pi 1.10.0</td></tr>
+<tr><td>Memory pressure</td><td>Swap sat at 6–9 GB in normal runs; runs that ended above 12 GB were set aside and repeated. See the local results page.</td></tr>
 </tbody>
 </table>
 </section>
@@ -63,7 +69,7 @@ Method, versions and per-run numbers: [Inkling 2 Mini setups compared](bench-res
 <ul class="grid">
 <li><a href="bench-results/hosted-models-radius"><strong>Hosted models on Radius</strong><span>Seven models, including free Flint, on the same suite: speed, cost, what they built</span></a></li>
 <li><a href="bench-results/local-engines-suite"><strong>Local coding agents, four setups</strong><span>Eight tasks, three runs each: Qwen4, Inkling 2 Mini, Flint 1.1</span></a></li>
-<li><a href="bench-results/inkling-2-mini-m5-max-studio"><strong>Inkling 2 Mini, M5 Max Studio</strong><span>Five setups: method, versions, every run</span></a></li>
+<li><a href="bench-results/inkling-2-mini-m5-max-studio"><strong>Inkling 2 Mini, five ways to run it</strong><span>Earlier engine comparison: MTPLX, oMLX, rec, llama.cpp</span></a></li>
 <li><a href="bench-results/qwen4-vs-inkling"><strong>Qwen4 vs Inkling 2 Mini</strong><span>Two models, two engines, three runs each</span></a></li>
 <li><a href="bench-results/flappy-bird-contest"><strong>Flappy Bird contest</strong><span>Nine setups build a mobile game</span></a></li>
 <li><a href="bench-results/weather-app-contest"><strong>Weather-app contest</strong><span>Nine setups build a native macOS app</span></a></li>
