@@ -1,5 +1,4 @@
-import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
-import { Link, navigate } from './Link'
+import { Link } from './Link'
 import { BASE, hrefFor } from './lib/routes'
 
 type Section = 'home' | 'local' | 'hosted' | 'archive'
@@ -18,20 +17,13 @@ export function Header({ section }: { section: Section | null }) {
         <Link href={BASE} className="brand">
           agent<span>-</span>bench
         </Link>
-        <div className="nav-scroll">
-        <GlassTabs<Section>
-          aria-label="Sections"
-          size="md"
-          value={section ?? 'home'}
-          onValueChange={(v) => navigate(SECTION_HREF[v])}
-          options={[
-            { value: 'home', label: 'Home' },
-            { value: 'local', label: 'Local' },
-            { value: 'hosted', label: 'Hosted' },
-            { value: 'archive', label: 'Archive' },
-          ]}
-        />
-        </div>
+        <nav className="nav-links" aria-label="Sections">
+          {([['home', 'Home'], ['local', 'Local'], ['hosted', 'Hosted'], ['archive', 'Archive']] as [Section, string][]).map(([k, label]) => (
+            <Link key={k} href={SECTION_HREF[k]} aria-current={(section ?? 'home') === k ? 'page' : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
     </header>
   )

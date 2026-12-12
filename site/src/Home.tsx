@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
-import { GlassCard } from '@/components/liquid-glass/glass-card'
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs'
 import { Link } from './Link'
 import { ARCHIVE, CURRENT, EARLIER, HOSTED, LOCAL, MACHINES, RECS, TASKS, type Bar, type TaskId } from './lib/data'
@@ -9,19 +8,11 @@ import { hrefFor } from './lib/routes'
 const n = (v: number) => v.toLocaleString('en-US')
 
 function Hero() {
-  const stats = [
-    ['8', 'tasks, 4 fixes and 4 builds'],
-    ['11', 'model and engine setups'],
-    ['3', 'runs per local setup'],
-    ['1', 'Mac Studio, 64 GB'],
-  ]
   return (
     <section className="hero">
       <div className="blob b1" aria-hidden="true" />
       <div className="blob b2" aria-hidden="true" />
-      <div className="blob b3" aria-hidden="true" />
       <div className="wrap hero-inner">
-        <p className="eyebrow">Coding-agent benchmarks · Mac Studio M5 Max · December 2026</p>
         <h1>Coding agents, graded on real tasks</h1>
         <p className="lead">
           Local and hosted models get the same coding jobs through one agent (pi), and the result is graded by running it. Small Python fixes are judged by hidden tests the model never sees.
@@ -37,14 +28,10 @@ function Hero() {
             </a>
           </GlassButton>
         </div>
-        <div className="stats">
-          {stats.map(([big, small]) => (
-            <GlassCard key={small} className="stat">
-              <b>{big}</b>
-              <span>{small}</span>
-            </GlassCard>
-          ))}
-        </div>
+        <aside className="notice">
+          <strong>Your mileage may vary.</strong> Everything here ran on one Mac Studio (M5 Max, 64 GB) in December 2026. The local setups ran three times each, the hosted models once. Other chips, software versions or tasks will give different results, and run-to-run spread is large, so treat small gaps as ties. If you think a result is wrong,{' '}
+          <a href="https://github.com/gAmUssA/agent-bench/issues/new?template=result-looks-wrong.yml" target="_blank" rel="noreferrer">open an issue</a>.
+        </aside>
       </div>
     </section>
   )
@@ -86,7 +73,7 @@ function Chart() {
           <p className="sub">Seconds from start until the app builds, opens and passes the check. Shorter is faster.</p>
         </div>
         <div className="ctl">
-        <GlassTabs<TaskId> aria-label="Task" size="md" value={task} onValueChange={setTask} options={TASKS.map((t) => ({ value: t.id, label: t.label }))} />
+        <GlassTabs<TaskId> aria-label="Task" size="lg" value={task} onValueChange={setTask} options={TASKS.map((t) => ({ value: t.id, label: t.label }))} />
         </div>
       </div>
       <p className="group"><i /> Local, median of 3 runs</p>

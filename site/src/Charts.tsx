@@ -133,8 +133,8 @@ export function LocalCharts() {
         sub="Bar at the median of three runs, line from the lowest to the highest, one dot per run. Shorter is better."
         controls={
           <div className="ctl">
-            <GlassTabs<TaskId> aria-label="Task" size="md" value={task} onValueChange={setTask} options={TASKS.map((t) => ({ value: t.id, label: t.label }))} />
-            <GlassTabs<'seconds' | 'tokens' | 'rounds'> aria-label="Measure" size="md" value={metric} onValueChange={setMetric} options={[{ value: 'seconds', label: 'Time' }, { value: 'tokens', label: 'Output tokens' }, { value: 'rounds', label: 'Rounds' }]} />
+            <GlassTabs<TaskId> aria-label="Task" size="lg" value={task} onValueChange={setTask} options={TASKS.map((t) => ({ value: t.id, label: t.label }))} />
+            <GlassTabs<'seconds' | 'tokens' | 'rounds'> aria-label="Measure" size="lg" value={metric} onValueChange={setMetric} options={[{ value: 'seconds', label: 'Time' }, { value: 'tokens', label: 'Output tokens' }, { value: 'rounds', label: 'Rounds' }]} />
           </div>
         }
         note="The Benford pages leave out repetition 1, which ran on a gate that gave false failures. Every run is in the tables below."
@@ -192,8 +192,8 @@ export function HostedCharts() {
         sub="One run per model. Shorter and cheaper are better."
         controls={
           <div className="ctl">
-            <GlassTabs<TaskId> aria-label="Task" size="md" value={task} onValueChange={setTask} options={TASKS.map((t) => ({ value: t.id, label: t.label }))} />
-            <GlassTabs<'seconds' | 'cost' | 'turns'> aria-label="Measure" size="md" value={metric} onValueChange={setMetric} options={[{ value: 'seconds', label: 'Time' }, { value: 'cost', label: 'List-price cost' }, { value: 'turns', label: 'Turns' }]} />
+            <GlassTabs<TaskId> aria-label="Task" size="lg" value={task} onValueChange={setTask} options={TASKS.map((t) => ({ value: t.id, label: t.label }))} />
+            <GlassTabs<'seconds' | 'cost' | 'turns'> aria-label="Measure" size="lg" value={metric} onValueChange={setMetric} options={[{ value: 'seconds', label: 'Time' }, { value: 'cost', label: 'List-price cost' }, { value: 'turns', label: 'Turns' }]} />
           </div>
         }
         note="Hosted times include network and provider queueing. * Flint was stopped at the 2,700 s round limit; its app passed the check but the agent never finished."

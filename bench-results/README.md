@@ -28,10 +28,10 @@ several non-CPU things can move the result. Each record pins them:
 
 | pinned | why it matters |
 |---|---|
-| **model digest** | Tags get re-uploaded. Two machines both on `gemma4:26b` can hold different weights. The digest is the only honest identity — **check it matches before comparing.** |
+| **model digest** | Tags get re-uploaded. Two machines both on `gemma4:26b` can hold different weights. The digest is the only honest identity: **check it matches before comparing.** |
 | **javac / kotlinc / swiftc** | A newer Swift release can flip a `✅` to a `❌` with the model unchanged. Without this you would blame the chip. |
 | **ollama version** | Inference-engine changes move tok/s on their own. |
-| **RAM** | Decides whether a model stays on the GPU or spills — the single biggest tok/s cliff. |
+| **RAM** | Decides whether a model stays on the GPU or spills: the single biggest tok/s cliff. |
 
 If the digests differ between two records, the two machines ran different
 models. Fix that first.
@@ -47,7 +47,7 @@ apart:
 | idle | 27.7 |
 | during a Time Machine backup (`backupd` ~49% CPU) | **16.9** |
 
-That is a 1.6x swing from load alone — larger than the entire M1 Max → M3 Pro
+That is a 1.6x swing from load alone, larger than the entire M1 Max → M3 Pro
 gap this file reports. A contaminated run looks like a slower chip.
 
 Before recording:
@@ -59,7 +59,7 @@ ollama ps                        # no other model resident
 ```
 
 Stop a running backup with `sudo tmutil stopbackup` (it resumes later), and
-re-check after. `bench-record.sh` does not enforce this — it cannot tell a
+re-check after. `bench-record.sh` does not enforce this: it cannot tell a
 slow chip from a busy one, which is why it is on you.
 
 ## What this bench does NOT measure
