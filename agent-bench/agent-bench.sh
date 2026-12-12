@@ -28,7 +28,7 @@
 #   "failed" also counts e.g. a test run exiting non-zero, which is normal)
 #
 # Usage: agent-bench/agent-bench.sh [-h pi,opencode] [-t ledger,shop,planner] [-p provider] <model> [...]
-#   -p ollama (default) | omlx | rec | splash | unsloth (pi harness) | nebius | fireworks | anthropic (claude harness only:
+#   -p ollama (default) | omlx | rec | splash | unsloth (pi harness) | nebius | fireworks | radius | anthropic (claude harness only:
 #   `-h claude -p anthropic opus`; uses the CLI's own login and ignores ANTHROPIC_API_KEY, so it spends plan usage, never API money)  — hosted runs need NEBIUS_API_KEY /
 #   FIREWORKS_API_KEY in the env (opsync/opload) and cost real money.
 #   models are Ollama tags, registered in BOTH pi/models.json and
@@ -105,6 +105,10 @@ case $provider in
                [[ -n "${NEBIUS_API_KEY:-}" ]] || { echo "NEBIUS_API_KEY not set (opsync)"; exit 1; } ;;
     fireworks) pi_prov=fireworks; oc_prov=fireworks-ai
                [[ -n "${FIREWORKS_API_KEY:-}" ]] || { echo "FIREWORKS_API_KEY not set (opsync)"; exit 1; } ;;
+    # radius: pi's hosted gateway (`pi auth login radius`). pi harness only; the model is a gateway id
+    # such as deepseek-v4.1-flash or recursive/flint.
+    radius)    pi_prov=radius;    oc_prov=radius
+               [[ $(pi auth check --provider radius) == ready ]] || { echo "radius not logged in; run pi auth login radius"; exit 1; } ;;
     *) echo "unknown provider $provider"; exit 1 ;;
 esac
 

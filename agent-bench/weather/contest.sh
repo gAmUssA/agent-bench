@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the weather contest for each named setup, one after another, with every other model server stopped.
 #
-#   [TASK=weather|flappy|benford|benford-rust] contest.sh <setup>...        setups: flint, mtplx, inferd, qwen4-3bit, qwen4-4bit and qwen4-oq4e (oMLX), qwen4-ollama, flint11-rec, flint11-splash, inkling-ollama, inkling-oq4e, sonnet (Claude Code), ember and deepseek (Fireworks API, in pi); the last three need no local server; TASK picks the task directory (default weather)
+#   [TASK=weather|flappy|benford|benford-rust] contest.sh <setup>...        setups: flint, mtplx, inferd, qwen4-3bit, qwen4-4bit and qwen4-oq4e (oMLX), qwen4-ollama, flint11-rec, flint11-splash, inkling-ollama, inkling-oq4e, sonnet (Claude Code), ember and deepseek (Fireworks API, in pi), radius-<model> (pi's Radius gateway; radius-flint is recursive/flint); the API ones need no local server; TASK picks the task directory (default weather)
 #
 # For each setup: stop all servers, start its server, run run.sh in its own Rex session (weather-<setup>),
 # render the session's screen to a PNG every INTERVAL seconds (default 60), and stop the server when run.sh finishes.
@@ -79,6 +79,11 @@ setup_vars() { # sets prov model start health
       prov=junie model=local-qwen3.8-3.6-27b-blend-4bit
       start="$HOME/.local/share/junie-local/current/serverctl.sh start && $HOME/.local/share/junie-local/current/serverctl.sh wait"
       health="$HOME/.local/share/junie-local/current/serverctl.sh health" ;;
+    radius-*)
+      prov=radius model=${1#radius-}
+      [ "$model" = flint ] && model=recursive/flint
+      start="true"
+      health="true" ;;
     sonnet)
       prov=claude model=claude-sonnet-5-5
       start="true"
