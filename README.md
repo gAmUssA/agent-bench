@@ -32,3 +32,10 @@ Pages serves the repository root from `main` (Jekyll, `_config.yml`). Add a mark
 `bench-results/` and link it from `index.md`.
 
 Licensed MIT.
+
+## The site
+
+`site/` holds the Vite + React app behind https://gamov.io/agent-bench/. Run it locally with `cd site && npm ci && npm run dev`;
+`npm test` runs its tests and `npm run build` writes `site/dist`. After a new run, regenerate the pages and chart data with
+`python3 agent-bench/tools/suite-report.py > bench-results/local-engines-suite.md` and `--json site/src/data/local-suite.json`
+(and the same with `radius-report.py` for the hosted page). The decision is recorded in `docs/adr/0001-react-site-built-in-actions.md`.

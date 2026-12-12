@@ -212,7 +212,35 @@ def decode_table():
     return "\n".join(out)
 
 
+def export_json(path):
+    """Structured copy of the tables for the site's charts: every run, plus the agent-task and decode results."""
+    ab = {}
+    for base in (R + "/suite", R + "/suite-hard"):
+        for k, v in agent_rows(base).items():
+            ab.setdefault(k, {}).update(v)
+    dec = {}
+    f = R + "/suite-micro/decode.tsv"
+    if os.path.exists(f):
+        for line in list(open(f))[1:]:
+            c = line.rstrip("\n").split("\t")
+            if len(c) >= 5:
+                dec[c[1]] = [float(c[2]), float(c[3]), float(c[4])]
+    out = {"generated": str(date.today()), "setups": []}
+    for key, lkey, name, engine in SETUPS[:4]:
+        tasks = {}
+        for task, _ in CONTESTS:
+            runs = contest_cells(task, key)
+            tasks[task] = [{"rep": r[0], "passed": r[1], "rounds": r[2], "seconds": r[3], "turns": r[4], "tokens": r[5], "lines": r[6],
+                            "counted": not (task in GATE_V1 and r[0] == 1 and len(runs) > 1)} for r in runs]
+        agent = {t: [{"visible": r[0], "hidden": r[1], "seconds": r[2], "turns": r[3]} for r in rs] for t, rs in ab.get(lkey, {}).items()}
+        out["setups"].append({"key": key, "label": name, "engine": engine, "contests": tasks, "agent": agent, "decode": dec.get(key)})
+    json.dump(out, open(path, "w"), indent=1)
+
+
 def main():
+    if "--json" in sys.argv:
+        export_json(sys.argv[sys.argv.index("--json") + 1])
+        return
     reps = max([r[0] for s in SETUPS for t, _ in CONTESTS for r in contest_cells(t, s[0])] or [0])
     print(f"# Local coding agents on a Mac Studio M5 Max: {reps} repetitions, four setups ({date.today()})\n")
     print(open(os.path.join(os.path.dirname(__file__), "suite-summary.md")).read().rstrip())
