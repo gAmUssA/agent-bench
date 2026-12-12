@@ -148,3 +148,16 @@ td:first-child { min-width: 13em; }
 .scatter .pt { fill: var(--bar-alt); stroke: var(--surface); stroke-width: 2; }
 .scatter .ptlabel { fill: var(--ink); font: 12.5px -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
 @media (max-width: 640px) { .rbars li { grid-template-columns: 1fr; gap: 4px; } .chart-panel { padding: 18px 16px; } .ctl { align-items: stretch; } }
+
+.charts { grid-template-columns: minmax(0, 1fr); }
+.chart-panel, .panel-head > div { min-width: 0; }
+.ctl { overflow-x: auto; scrollbar-width: none; max-width: 100%; padding-bottom: 2px; }
+.ctl > * { flex: none; }
+.brand { white-space: nowrap; }
+.site-header .wrap { flex-wrap: wrap; row-gap: 8px; }
+.site-header .wrap > :last-child { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+@media (max-width: 640px) {
+  .rtrack { height: 52px; }
+  .rtrack .val { left: 0 !important; top: 30px; }
+  .rbars .bar { max-width: 100%; }
+}
