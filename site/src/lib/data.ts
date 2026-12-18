@@ -39,6 +39,7 @@ export const RECS = [
 export const CURRENT = [
   { slug: 'local-engines-suite', title: 'Local coding agents, four setups', sub: 'Eight tasks, three runs each: Qwen4, Inkling 2 Mini and Flint 1.1 on oMLX, MTPLX and rec, with screenshots.' },
   { slug: 'hosted-models-radius', title: 'Hosted models on Radius', sub: 'Seven models, including free Flint, on the same suite: speed, cost and what they built.' },
+  { slug: 'fireship-horse', title: 'Fireship\'s horse prompt', sub: 'One prompt, nine setups: local and hosted models build an interactive 3D horse with Three.js.' },
 ]
 
 export const EARLIER = [

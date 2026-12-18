@@ -1,0 +1,2 @@
+Create a realistic interactive 3D horse with Three.js.
+Make no mistakes
