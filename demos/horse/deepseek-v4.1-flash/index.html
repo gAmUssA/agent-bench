@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101712" />
+  <meta name="description" content="Aurelia — a living, interactive Three.js horse. Orbit the meadow, change gait, and explore her coat." />
+  <title>Aurelia — Interactive Horse</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="Interactive 3D horse in a sunlit meadow"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M11 38c4.5-1.6 7.4-4.7 9-9.4 1.7-5 .4-9.5 2.9-13.7 1.8-3 5-4.9 8.6-4.9 3.6 0 6.4 2.3 7.2 5.8.8 3.6-1.5 6.7-4.8 6.7-2.7 0-4.4-2-4-4.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M23.4 38h17.1M28.7 34.9c2.7-2.7 5.2-4.6 8.9-5.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <p class="eyebrow">Equus Atelier</p>
+          <h1>Aurelia</h1>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-button" id="soundButton" type="button" aria-label="Toggle sound" aria-pressed="false" title="Sound">
+          <svg class="icon-on" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9.2v5.6h3.4L12 18.4V5.6L7.4 9.2H4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M15.4 8.4a5 5 0 0 1 0 7.2M18 6a8.4 8.4 0 0 1 0 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-off" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9.2v5.6h3.4L12 18.4V5.6L7.4 9.2H4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="m16 9 5 6m0-6-5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="text-button" id="resetButton" type="button" title="Reset the camera">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4.6 9A8 8 0 1 1 4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M4.3 4.7V9h4.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Reset view</span>
+        </button>
+        <button class="icon-button" id="fullscreenButton" type="button" aria-label="Toggle fullscreen" title="Fullscreen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <aside class="panel" aria-label="Horse controls">
+      <div class="panel-heading">
+        <p class="eyebrow">Living portrait</p>
+        <p class="panel-note">A bay mare in late light.<br/>Take a moment. She may take one too.</p>
+      </div>
+
+      <section class="control-section">
+        <div class="section-title">
+          <h2>Movement</h2>
+          <span class="section-index">01</span>
+        </div>
+        <div class="gait-grid" role="group" aria-label="Choose a gait">
+          <button class="gait-button is-active" data-gait="idle" type="button"><span class="gait-icon">·</span>Idle</button>
+          <button class="gait-button" data-gait="walk" type="button"><span class="gait-icon">⌁</span>Walk</button>
+          <button class="gait-button" data-gait="trot" type="button"><span class="gait-icon">⌁</span>Trot</button>
+          <button class="gait-button" data-gait="gallop" type="button"><span class="gait-icon">⌁</span>Gallop</button>
+        </div>
+      </section>
+
+      <section class="control-section">
+        <div class="section-title">
+          <h2>Coat</h2>
+          <span class="section-index">02</span>
+        </div>
+        <div class="swatches" role="group" aria-label="Choose a coat colour">
+          <button class="swatch is-active" data-coat="bay" type="button" title="Bay" aria-label="Bay" aria-pressed="true"><span style="--swatch:#7b4324"></span><em>Bay</em></button>
+          <button class="swatch" data-coat="chestnut" type="button" title="Chestnut" aria-label="Chestnut" aria-pressed="false"><span style="--swatch:#9b4d28"></span><em>Chestnut</em></button>
+          <button class="swatch" data-coat="black" type="button" title="Black" aria-label="Black" aria-pressed="false"><span style="--swatch:#2a2422"></span><em>Black</em></button>
+          <button class="swatch" data-coat="grey" type="button" title="Dapple grey" aria-label="Dapple grey" aria-pressed="false"><span style="--swatch:#aaa49b"></span><em>Grey</em></button>
+          <button class="swatch" data-coat="palomino" type="button" title="Palomino" aria-label="Palomino" aria-pressed="false"><span style="--swatch:#d2a357"></span><em>Palomino</em></button>
+        </div>
+      </section>
+
+      <section class="control-section control-section--options">
+        <div class="section-title">
+          <h2>Presence</h2>
+          <span class="section-index">03</span>
+        </div>
+        <label class="switch-row">
+          <span><strong>Markings</strong><small>Blaze &amp; socks</small></span>
+          <input id="markingsToggle" type="checkbox" checked />
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+        <label class="switch-row">
+          <span><strong>Follow</strong><small>Camera tracks her</small></span>
+          <input id="followToggle" type="checkbox" checked />
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+        <label class="switch-row">
+          <span><strong>Auto-orbit</strong><small>A slow study</small></span>
+          <input id="orbitToggle" type="checkbox" />
+          <i class="switch" aria-hidden="true"></i>
+        </label>
+      </section>
+
+      <section class="control-section control-section--light">
+        <div class="section-title">
+          <h2>Light</h2>
+          <span class="section-index">04</span>
+        </div>
+        <label class="range-row" for="sunRange">
+          <span>Late afternoon</span>
+          <span id="sunValue">18°</span>
+        </label>
+        <input id="sunRange" class="range" type="range" min="4" max="44" value="18" step="1" aria-label="Sun elevation" />
+      </section>
+    </aside>
+
+    <div class="hint" id="hint">
+      <span class="hint-line"></span>
+      <p>Drag to orbit <b>·</b> Scroll to zoom <b>·</b> Click her to say hello</p>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+      <span>Three.js · Procedural study</span>
+      <span class="footer-dot"></span>
+      <span>Aurelia, 7-year-old bay mare</span>
+    </footer>
+
+    <div class="loader" id="loader">
+      <div class="loader-inner">
+        <div class="loader-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M13 51c6.3-2.1 10.2-6.3 12.4-12.8 2.3-6.8.5-13 4-18.6 2.5-4.1 6.9-6.7 11.8-6.7 5 0 8.8 3.1 10 8 1.1 5-2.1 9.3-6.7 9.3-3.7 0-6-2.8-5.5-5.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M30.5 51h23.6M37.9 46.7c3.6-3.6 7.1-6.2 12.2-7.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="eyebrow">Equus Atelier</p>
+        <h2>Bringing Aurelia<br/>into the light</h2>
+        <div class="loader-track"><span id="loaderBar"></span></div>
+        <p class="loader-status" id="loaderStatus">Sculpting form</p>
+      </div>
+    </div>
+
+    <div class="error-box" id="errorBox" hidden>
+      <p class="eyebrow">A quiet interruption</p>
+      <h2>This portrait needs WebGL.</h2>
+      <p id="errorMessage">Please try a modern browser with hardware acceleration enabled.</p>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

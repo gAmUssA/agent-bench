@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive 3D Horse — Three.js</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3Qgd2lkdGg9JzMyJyBoZWlnaHQ9JzMyJyByeD0nNycgZmlsbD0nIzZiNDIyNicvPjxwYXRoIGQ9J00xNiAyNWMtNSAwLTgtMy40LTgtOCAwLTMgMS42LTUuNCAzLjQtNy4yTDEwIDdoNGwxLjYgMmg0TDIxIDdoNGwtMS40IDIuOEMyNS40IDExLjYgMjcgMTQgMjcgMTdjMCA0LjYtMyA4LTggOHonIGZpbGw9JyNmM2UyYzgnLz48L3N2Zz4=">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0e1116;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  canvas { display: block; }
+  #panel {
+    position: fixed; top: 16px; left: 16px; z-index: 10; width: 216px;
+    background: rgba(15, 18, 24, 0.72); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
+    padding: 14px 16px; color: #e8eaee; box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    user-select: none;
+  }
+  #panel .title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  #panel .label { font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: #9aa3af; margin: 12px 0 6px; }
+  #panel .label .keys { text-transform: none; letter-spacing: 0; color: #6b7480; }
+  #panel .row { display: flex; flex-wrap: wrap; gap: 6px; }
+  #panel button {
+    flex: 1 1 auto; padding: 6px 9px; font-size: 12.5px; color: #dfe4ea;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 8px; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  }
+  #panel button:hover { background: rgba(255,255,255,0.14); }
+  #panel button.active { background: #2f6feb; border-color: #4d86f5; color: #fff; }
+  .swatch { width: 24px; height: 24px; border-radius: 50%; padding: 0; flex: 0 0 auto;
+    border: 2px solid rgba(255,255,255,0.25); cursor: pointer; }
+  .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.35); }
+  #panel input[type=range] { width: 100%; accent-color: #2f6feb; }
+  #panel .check { display: flex; gap: 8px; align-items: center; font-size: 13px;
+    margin-top: 12px; color: #cfd5dd; cursor: pointer; }
+  #hint {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 10;
+    color: rgba(255,255,255,0.6); font-size: 12px; background: rgba(0,0,0,0.28);
+    padding: 6px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="panel">
+  <div class="title">🐴 Interactive 3D Horse</div>
+  <div class="label">Gait <span class="keys">(keys 1–4)</span></div>
+  <div class="row" id="gaitRow">
+    <button data-gait="idle">Idle</button>
+    <button data-gait="walk" class="active">Walk</button>
+    <button data-gait="trot">Trot</button>
+<button data-gait="gallop">Gallop</button>
+  </div>
+  <div class="label">Coat</div>
+  <div class="row" id="coatRow"></div>
+  <div class="label">Speed <span id="speedVal">1.00×</span></div>
+  <input type="range" id="speed" min="0.4" max="1.8" step="0.05" value="1">
+  <label class="check"><input type="checkbox" id="turntable"> Turntable</label>
+</div>
+<div id="hint">drag to orbit &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; right-drag to pan</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
+import { buildHorse, GAITS, approachParams, poseLocomotion } from './horse.js';
+
+/* ================= renderer / scene / camera ================= */
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (err) {
+  document.getElementById('hint').textContent = 'WebGL is not available in this browser.';
+  throw err;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xd7e3ec, 22, 58);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(3.6, 1.8, 4.4);
+const controlsTarget = new THREE.Vector3(0, 1.05, 0.1);
+
+const CAM_PRESETS = {
+  side:    { pos: [5.4, 1.35, 0.0],  tgt: [0, 1.05, 0.1] },
+  front:   { pos: [0.0, 1.5, 5.6],   tgt: [0, 1.10, 0.4] },
+  back:    { pos: [0.0, 1.7, -5.4],  tgt: [0, 1.10, -0.2] },
+  closeup: { pos: [1.7, 1.95, 2.3],  tgt: [0, 1.85, 1.2] },
+  top:     { pos: [0.0, 7.5, 0.02],  tgt: [0, 0.0, 0.0] }
+};
+const camPreset = new URLSearchParams(location.search).get('cam');
+if (camPreset && CAM_PRESETS[camPreset]) {
+  camera.position.set(...CAM_PRESETS[camPreset].pos);
+  controlsTarget.set(...CAM_PRESETS[camPreset].tgt);
+}
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.copy(controlsTarget);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 1.4;
+controls.maxDistance = 16;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.autoRotateSpeed = 1.0;
+controls.update();
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+/* ================= sky dome ================= */
+
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  uniforms: {
+    top:     { value: new THREE.Color(0x5d90c8) },
+    horizon: { value: new THREE.Color(0xd7e3ec) }
+  },
+  vertexShader: `
+    varying vec3 vP;
+    void main() {
+      vP = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    varying vec3 vP;
+    uniform vec3 top;
+    uniform vec3 horizon;
+    void main() {
+      float h = normalize(vP).y;
+      vec3 c = mix(horizon, top, pow(clamp(h, 0.0, 1.0), 0.55));
+      gl_FragColor = vec4(c, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), skyMat));
+
+/* ================= ground ================= */
+
+function makeGroundTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#75904f';
+  ctx.fillRect(0, 0, 512, 512);
+  const patch = ['#5f7a41', '#7d9a58', '#68854a', '#86a05e', '#6b7f45', '#79905a', '#8a9a55'];
+  for (let i = 0; i < 60; i++) {
+    ctx.globalAlpha = 0.10 + Math.random() * 0.12;
+    ctx.fillStyle = patch[(Math.random() * patch.length) | 0];
+    ctx.beginPath();
+    ctx.ellipse(Math.random() * 512, Math.random() * 512, 20 + Math.random() * 70, 14 + Math.random() * 50, Math.random() * Math.PI, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < 14000; i++) {
+    ctx.fillStyle = patch[(Math.random() * patch.length) | 0];
+    ctx.globalAlpha = 0.25 + Math.random() * 0.4;
+    ctx.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 2, 1 + Math.random() * 2);
+  }
+  ctx.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(26, 26);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
+}
+
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(60, 72),
+  new THREE.MeshStandardMaterial({ map: makeGroundTexture(), roughness: 1, metalness: 0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* ================= lights ================= */
+
+scene.add(new THREE.HemisphereLight(0xbdd4f2, 0x77694e, 0.5));
+
+const sun = new THREE.DirectionalLight(0xffe7c2, 2.4);
+sun.position.set(6, 9, 4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 2;
+sun.shadow.camera.far = 25;
+sun.shadow.camera.left = -4;
+sun.shadow.camera.right = 4;
+sun.shadow.camera.top = 4;
+sun.shadow.camera.bottom = -4;
+sun.shadow.bias = -0.0003;
+sun.shadow.normalBias = 0.03;
+scene.add(sun);
+
+const fill = new THREE.DirectionalLight(0xbcd0ff, 0.5);
+fill.position.set(-7, 5, -6);
+scene.add(fill);
+
+/* ================= the horse ================= */
+
+const rig = buildHorse();
+scene.add(rig.horse);
+const M = rig.materials;
+
+/* ================= gaits / state ================= */
+
+let gaitName = 'walk';
+const cur = JSON.parse(JSON.stringify(GAITS.walk));
+let gaitTime = 0;
+let speed = 1;
+let idleMix = 0;
+
+/* ================= ambient behaviors ================= */
+
+let nextTwitch = 3 + Math.random() * 3;
+let twitch = null;
+let nextFlick = 4 + Math.random() * 5;
+let flick = null;
+
+/* ================= UI ================= */
+
+const gaitRow = document.getElementById('gaitRow');
+gaitRow.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-gait]');
+  if (!btn) return;
+  setGait(btn.dataset.gait);
+});
+function setGait(name) {
+  if (!GAITS[name]) return;
+  gaitName = name;
+  for (const b of gaitRow.querySelectorAll('button')) {
+    b.classList.toggle('active', b.dataset.gait === name);
+  }
+}
+
+const COATS = [
+  { name: 'Bay',      body: 0x6b4226, points: 0x211712 },
+  { name: 'Black',    body: 0x262220, points: 0x151211 },
+  { name: 'Chestnut', body: 0x9a5526, points: 0x6e3a16 },
+  { name: 'Gray',     body: 0xc9c6c1, points: 0x8d8b88 },
+  { name: 'Palomino', body: 0xc99b3f, points: 0xe6d9b8 },
+  { name: 'White',    body: 0xe8e4dd, points: 0xcfc9bf }
+];
+const coatRow = document.getElementById('coatRow');
+COATS.forEach((c, i) => {
+  const b = document.createElement('button');
+  b.className = 'swatch' + (i === 0 ? ' active' : '');
+  b.title = c.name;
+  b.style.background = '#' + c.body.toString(16).padStart(6, '0');
+  b.addEventListener('click', () => setCoat(i));
+  coatRow.appendChild(b);
+});
+function setCoat(i) {
+  M.coatVC.color.setHex(COATS[i].body);
+  M.coatMat.color.setHex(COATS[i].body);
+  M.pointsMat.color.setHex(COATS[i].points);
+  for (const s of coatRow.querySelectorAll('.swatch')) s.classList.remove('active');
+  coatRow.querySelectorAll('.swatch')[i].classList.add('active');
+}
+
+const speedInput = document.getElementById('speed');
+const speedVal = document.getElementById('speedVal');
+speedInput.addEventListener('input', () => {
+  speed = parseFloat(speedInput.value);
+  speedVal.textContent = speed.toFixed(2) + '×';
+});
+
+document.getElementById('turntable').addEventListener('change', e => {
+  controls.autoRotate = e.target.checked;
+});
+
+window.addEventListener('keydown', e => {
+  const i = ['1', '2', '3', '4'].indexOf(e.key);
+  if (i >= 0) setGait(['idle', 'walk', 'trot', 'gallop'][i]);
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ================= animation loop ================= */
+
+const clock = new THREE.Clock();
+
+function animate() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  approachParams(cur, gaitName, 1 - Math.exp(-dt * 5));
+  idleMix += ((gaitName === 'idle' ? 1 : 0) - idleMix) * (1 - Math.exp(-dt * 3));
+  if (cur.freq > 0.02) gaitTime += dt * speed;
+
+  const w0 = 2 * Math.PI * cur.freq * gaitTime;
+  poseLocomotion(rig, cur, w0, t, idleMix);
+
+  /* tail: idle swish + occasional flick */
+  if (!flick && t > nextFlick) {
+    flick = { t0: t, amp: 0.5 + Math.random() * 0.4 };
+    nextFlick = t + 3 + Math.random() * 6;
+  }
+  let flickWave = 0;
+  if (flick) {
+    const k = (t - flick.t0) / 0.9;
+    if (k >= 1) flick = null;
+    else flickWave = flick.amp * Math.sin(k * Math.PI * 2.5) * (1 - k);
+  }
+  rig.tailSegs.forEach((g, i) => {
+    g.rotation.x = rig.tailRel[i] + 0.05 * Math.sin(t * 1.1 + i * 0.7);
+    g.rotation.z = (0.03 + 0.012 * i) * Math.sin(t * 1.4 + i * 0.9) +
+                   flickWave * (0.3 + 0.7 * i / rig.tailSegs.length);
+  });
+
+  /* ear twitch */
+  if (!twitch && t > nextTwitch) {
+    twitch = { ear: rig.ears[(Math.random() * rig.ears.length) | 0], t0: t };
+    nextTwitch = t + 2.5 + Math.random() * 5;
+  }
+  if (twitch) {
+    const k = (t - twitch.t0) / 0.4;
+    if (k >= 1) {
+      twitch.ear.rotation.z = twitch.ear.userData.baseZ;
+      twitch = null;
+    } else {
+      twitch.ear.rotation.z = twitch.ear.userData.baseZ + Math.sin(k * Math.PI * 4) * 0.22 * (1 - k);
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+renderer.setAnimationLoop(animate);
+</script>
+</body>
+</html>
