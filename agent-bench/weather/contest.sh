@@ -118,7 +118,7 @@ for name in "$@"; do
   rm -rf "${WEATHER_ROOT:?}/$name/out/result.json"
   if ! bash "$here/../tools/sys-snapshot.sh" "$WEATHER_ROOT/telemetry.tsv" start "$task" "$name" "$prov"; then echo "telemetry snapshot failed (the run continues)" >&2; fi
   rex new "$task-$name" --cwd "$here" --keep-open --interactive -- \
-    env WEATHER_ROOT="$WEATHER_ROOT" TASK_DIR="$task_dir" bash "$here/run.sh" "$name" "$prov" "$model" --health "$health" --restart "$start" >/dev/null
+    env WEATHER_ROOT="$WEATHER_ROOT" TASK_DIR="$task_dir" ${MAX_ROUNDS:+MAX_ROUNDS=$MAX_ROUNDS} bash "$here/run.sh" "$name" "$prov" "$model" --health "$health" --restart "$start" >/dev/null
   n=0
   while [ ! -f "$WEATHER_ROOT/$name/out/result.json" ]; do
     n=$((n + 1)); frame "$name" "$n"; sleep "$interval"
