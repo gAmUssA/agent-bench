@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Horse Park — interactive 3D horse</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0f14; font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .glass { background: rgba(12, 16, 22, 0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+           border: 1px solid rgba(255,255,255,0.10); border-radius: 14px; color: #e8ecf2;
+           box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+  #panel { position: fixed; top: 14px; left: 14px; padding: 12px 14px; max-width: 340px; z-index: 10; }
+  #panel h1 { margin: 0 0 2px; font-size: 17px; font-weight: 650; letter-spacing: 0.2px; }
+  #panel .sub { font-size: 11px; color: #9fb0c3; margin-bottom: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; align-items: center; }
+  .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: #8fa2b8; width: 52px; }
+  button { font: 12px/1 -apple-system, 'Segoe UI', Roboto, sans-serif; color: #dfe7f2; background: rgba(255,255,255,0.07);
+           border: 1px solid rgba(255,255,255,0.14); border-radius: 9px; padding: 7px 10px; cursor: pointer; transition: all .15s; }
+  button:hover { background: rgba(255,255,255,0.16); transform: translateY(-1px); }
+  button.on { background: #3f7d4e; border-color: #57a86d; color: #fff; }
+  #stats { position: fixed; top: 14px; right: 14px; padding: 9px 13px; font-size: 12px; z-index: 10; color: #cfd9e6; }
+  #stats b { color: #ffd98a; }
+  #help { position: fixed; bottom: 14px; left: 14px; padding: 9px 13px; font-size: 11.5px; line-height: 1.65; color: #b9c6d6; z-index: 10; max-width: 380px; }
+  #help b { color: #eef3fa; font-weight: 600; }
+  kbd { background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16); border-radius: 4px; padding: 0 4px; font-size: 10.5px; font-family: inherit; }
+  #err { position: fixed; bottom: 14px; right: 14px; color: #ff9a9a; font-size: 11px; z-index: 20; max-width: 40%; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="ui">
+  <div id="panel" class="glass">
+    <h1>🐴 Horse Park</h1>
+    <div class="sub">a procedural three.js horse — click it, steer it, make it run</div>
+    <div class="row"><span class="lbl">Gait</span>
+      <button data-gait="idle">Idle</button><button data-gait="walk">Walk</button><button data-gait="trot">Trot</button><button data-gait="canter">Canter</button><button data-gait="gallop">Gallop</button>
+    </div>
+    <div class="row"><span class="lbl">Act</span>
+      <button data-action="neigh">Neigh</button><button data-action="graze">Graze</button><button data-action="rear">Rear</button><button data-action="jump">Jump</button>
+    </div>
+    <div class="row"><span class="lbl">View</span>
+      <button data-cam="orbit" class="on">Orbit</button><button data-cam="chase">Chase</button><button data-cam="side">Side</button><button data-cam="head">Head</button>
+      <button id="btnSaddle" class="on">Saddle</button><button id="btnNight">Night</button><button id="btnSound" class="on">🔊</button>
+    </div>
+  </div>
+  <div id="stats" class="glass">…</div>
+  <div id="help" class="glass">
+    <b>Move:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows &nbsp; <kbd>Shift</kbd> gallop &nbsp; <kbd>Space</kbd> jump<br>
+    <b>Interact:</b> click horse = neigh · click ground = go there · double-click = rear<br>
+    <b>Camera:</b> drag = orbit · wheel = zoom · <kbd>C</kbd> cycle view<br>
+    <b>Keys:</b> <kbd>1</kbd>–<kbd>5</kbd> gaits · <kbd>G</kbd> graze · <kbd>R</kbd> rear · <kbd>N</kbd> night · <kbd>M</kbd> mute · <kbd>P</kbd> pause · <kbd>H</kbd> help
+  </div>
+</div>
+<div id="err"></div>
+<script src="./bundle.js"></script>
+<script>
+  // surface any boot errors visibly (also collected in window.__APP__.errors)
+  window.addEventListener('error', (e) => { document.getElementById('err').textContent += (e.message || e) + '\n'; });
+</script>
+</body>
+</html>
