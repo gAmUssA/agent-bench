@@ -36,3 +36,15 @@ The default suite root is `~/.cache/agent-bench/runs/omlx-<app version>`. A stan
 - `sys-snapshot.sh` appends saved decoder settings as column 10 of telemetry.tsv. The report accepts the original nine columns. Only the selected model's MTP and DFlash flags and draft precision are read from the oMLX-owned `~/.omlx/model_settings.json`. Default means no explicit flag. Unknown means no record was available. Saved settings do not prove the runtime attached a draft. Check the server log for actual MTP or DFlash activity.
 - `suite.sh` owns the JSON markers under each stage's `done/` for the life of that run. Each marker has `schema_version` 1, the `setup` row (name|provider|model|contest setup), engine `version` and `saved` settings string. Resume requires an exact match and the corresponding results. Missing, empty, malformed, older or newer markers trigger a fresh attempt. Only a complete attempt writes a replacement. Previous outputs and incomplete attempts stay under hidden `.attempt.*` directories.
 - Agent command failures, missing grades, incomplete task lists and server failures remain retryable. A completed evaluation with a low test score, a contest round limit or a contest time budget exhausted remains a scored outcome. Retrying until the model succeeds would bias the sample. Inspect `status.log` for failures and rerun the same stage to resume.
+
+## Radius and the Three.js horse
+
+Sign in using `pi auth login radius` and check `pi --list-models radius` for the exact model IDs available on your plan. The suite uses hosted credits. It also needs the local app prerequisites, Rex, Chrome and permission to capture the Weather window. The contest launcher stops local inference services. Run it in a dedicated session.
+
+```bash
+export BENCH_ROOT="$HOME/.cache/agent-bench/runs/radius-$(date +%Y%m%d-%H%M%S)"
+MODELS="glm-5.3-flash kimi-k3.1-pro" bash agent-bench/suite-radius.sh 1
+uv run --no-project --no-python-downloads python agent-bench/tools/radius-report.py
+```
+
+Use the same root for a resume and the report. The report reads repetition one. Without a custom root, the report includes the historical commentary. `TASKS=horse` limits the app stage to Horse. The four agent tasks still run. Each Horse trial gets one prompt and one round, even if other apps allow retries. Check the original, drag and zoom screenshots in `$BENCH_ROOT/horse/radius-<model>-s1/out` before judging interaction or realism. The JSON export puts the optional `horse` result alongside `contests` so the four-app totals remain comparable.
