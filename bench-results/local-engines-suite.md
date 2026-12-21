@@ -166,10 +166,10 @@ The agent is pi in print mode, one session per run, resumed with the gate's comp
 
 The engines and models:
 
-- oMLX runs Qwen4-35B-A3B oQ4e and Inkling 2 Mini oQ4e, both with their MTP heads.
+- oMLX 0.8.5 served Qwen4-35B-A3B oQ4e and Inkling 2 Mini oQ4e. Both checkpoints include MTP weights. These runs did not record whether the server enabled MTP.
 - MTPLX runs Inkling 2 Mini Bare Speed, the baseline for Inkling's native MTP head.
 - rec, Recursive's runtime, runs Flint 1.1 int4 with a 262,144-token context.
-- Splash ran Flint 1.1 UD-Q4_K_XL (GGUF) with Flint's DFlash2 draft, also at 262,144 tokens. Splash supports Qwen3.x and Flint but not Qwen4 or Inkling, so Flint is the one model measured on two engines.
+- Splash ran Flint 1.1 UD-Q4_K_XL (GGUF) with Flint's DFlash2 draft, also at 262,144 tokens. Splash 1.6.0 lacked Qwen4 support. [Splash 1.8.2 supports Qwen4 oQh v2](https://github.com/jundot/omlx/releases/tag/v0.8.7). This comparison used Splash only for Flint.
 
 Ollama is not in this suite. It was the first setup I measured on this machine and I now treat it as a fallback, so I did not repeat it; [the earlier page](qwen4-vs-inkling) has it.
 

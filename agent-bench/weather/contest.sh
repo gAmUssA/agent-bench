@@ -42,11 +42,11 @@ setup_vars() { # sets prov model start health
     qwen4-3bit|qwen4-4bit)
       prov=omlx model=Qwen4-35B-A3B-${1#qwen4-}-text
       start="pgrep -f omlx-server >/dev/null || open -a oMLX"
-      health="curl -sf http://127.0.0.1:8000/v1/models -H 'Authorization: Bearer omlx'" ;;
+      printf -v health 'bash %q probe' "$here/../tools/omlx.sh" ;;
     qwen4-oq4e)
       prov=omlx model=Qwen4-35B-A3B-oQ4e-mtp
       start="pgrep -f omlx-server >/dev/null || open -a oMLX"
-      health="curl -sf http://127.0.0.1:8000/v1/models -H 'Authorization: Bearer omlx'" ;;
+      printf -v health 'bash %q probe' "$here/../tools/omlx.sh" ;;
     inkling-ollama)
       prov=ollama model=inkling-2-mini-ctx64k
       start="ollama list >/dev/null"
@@ -54,7 +54,7 @@ setup_vars() { # sets prov model start health
     inkling-oq4e)
       prov=omlx model=Inkling-2-Mini-oQ4e-mtp
       start="pgrep -f omlx-server >/dev/null || open -a oMLX"
-      health="curl -sf http://127.0.0.1:8000/v1/models -H 'Authorization: Bearer omlx'" ;;
+      printf -v health 'bash %q probe' "$here/../tools/omlx.sh" ;;
     flint11-rec)
       prov=rec model=flint
       start="zsh -c 'source ~/projects/dotfiles/zsh_custom/flint.zsh; flint-serve'"
@@ -112,19 +112,24 @@ for name in "$@"; do
   echo "$(date +%H:%M:%S) $name: starting the model server"
   bash -c "$start" >>"$WEATHER_ROOT/server-start.log" 2>&1
   up=0
-  for _ in $(seq 1 120); do timeout 30 bash -c "$health" >/dev/null 2>&1 && { up=1; break; }; sleep 3; done
+  if [[ $prov == omlx ]]; then
+    bash "$here/../tools/omlx.sh" probe 120 3 || exit $?
+    up=1
+  else
+    for _ in $(seq 1 120); do timeout 30 bash -c "$health" >/dev/null 2>&1 && { up=1; break; }; sleep 3; done
+  fi
   [ "$up" -eq 1 ] || { echo "$name: model server did not come up; see $WEATHER_ROOT/server-start.log" >&2; exit 1; }
 
   rm -rf "${WEATHER_ROOT:?}/$name/out/result.json"
-  if ! bash "$here/../tools/sys-snapshot.sh" "$WEATHER_ROOT/telemetry.tsv" start "$task" "$name" "$prov"; then echo "telemetry snapshot failed (the run continues)" >&2; fi
+  if ! bash "$here/../tools/sys-snapshot.sh" "$WEATHER_ROOT/telemetry.tsv" start "$task" "$name" "$prov" "$model"; then echo "telemetry snapshot failed (the run continues)" >&2; fi
   rex new "$task-$name" --cwd "$here" --keep-open --interactive -- \
-    env WEATHER_ROOT="$WEATHER_ROOT" TASK_DIR="$task_dir" ${MAX_ROUNDS:+MAX_ROUNDS=$MAX_ROUNDS} bash "$here/run.sh" "$name" "$prov" "$model" --health "$health" --restart "$start" >/dev/null
+    env WEATHER_ROOT="$WEATHER_ROOT" TASK_DIR="$task_dir" ${MAX_ROUNDS:+MAX_ROUNDS=$MAX_ROUNDS} bash "$here/run.sh" "$name" "$prov" "$model" --health "$health" --restart "$start" >/dev/null || exit 1
   n=0
   while [ ! -f "$WEATHER_ROOT/$name/out/result.json" ]; do
     n=$((n + 1)); frame "$name" "$n"; sleep "$interval"
   done
   n=$((n + 1)); frame "$name" "$n"
-  if ! bash "$here/../tools/sys-snapshot.sh" "$WEATHER_ROOT/telemetry.tsv" end "$task" "$name" "$prov"; then echo "telemetry snapshot failed (the run continues)" >&2; fi
+  if ! bash "$here/../tools/sys-snapshot.sh" "$WEATHER_ROOT/telemetry.tsv" end "$task" "$name" "$prov" "$model"; then echo "telemetry snapshot failed (the run continues)" >&2; fi
   echo "$(date +%H:%M:%S) $name: $(cat "$WEATHER_ROOT/$name/out/result.json")"
   stop_all
 done
