@@ -1,3 +1,5 @@
+**December 21 update** · [Qwen4 and Inkling on oMLX 0.8.7](omlx-0-8-7) covers 28 new coding trials, cache measurements and two new horses. The charts and tables below cover the earlier four-setup comparison.
+
 ## TL;DR
 
 I ran the same eight coding tasks through one agent (pi) on four local setups, on a Mac Studio M5 Max with 64 GB. Every setup ran every task three times. All four finished every contest task. They differ in how long they took, how often the agent had to be sent back, and whether the code held up on tests it never saw.

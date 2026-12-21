@@ -29,7 +29,7 @@ function Hero() {
           </GlassButton>
         </div>
         <aside className="notice">
-          <strong>Your mileage may vary.</strong> Everything here ran on one Mac Studio (M5 Max, 64 GB) in December 2026. The local setups ran three times each, the hosted models once. Other chips, software versions or tasks will give different results, and run-to-run spread is large, so treat small gaps as ties. If you think a result is wrong,{' '}
+          <strong>Your mileage may vary.</strong> Everything here ran on one Mac Studio (M5 Max, 64 GB) in December 2026. The original suite used three local runs and one hosted run per task. Other chips, software versions or tasks will give different results, and run-to-run spread is large, so treat small gaps as ties. If you think a result is wrong,{' '}
           <a href="https://github.com/gAmUssA/agent-bench/issues/new?template=result-looks-wrong.yml" target="_blank" rel="noreferrer">open an issue</a>.
         </aside>
       </div>
@@ -90,7 +90,7 @@ function Chart() {
 }
 
 function Tables() {
-  const hidden: Record<string, string> = { 'Qwen4-35B-A3B': 'shop 4/6 every run' }
+  const hidden: Record<string, string> = { 'Qwen4-35B-A3B': 'Shop 4/6 in December 12 results' }
   const head = (last: string) => (
     <thead>
       <tr>
@@ -105,9 +105,9 @@ function Tables() {
   const cells = (b: Bar) => TASKS.map((t) => <td key={t.id}>{b.seconds[t.id] === null ? 'failed' : n(b.seconds[t.id]!) + (b.capped?.includes(t.id) ? '*' : '')}</td>)
   return (
     <section className="wrap"><div className="panel">
-      <h2>Local models on a 64 GB Mac</h2>
+      <h2>Local models on a 64 GB Mac · December 12</h2>
       <p className="sub">
-        Median seconds to a passing app, three runs each. Every run and the screenshots are on <Link href={hrefFor('local-engines-suite')}>the local page</Link>.
+        <Link href={hrefFor('omlx-0-8-7')}>December 21 update with oMLX 0.8.7</Link>. The table below shows earlier results, in median seconds per app over three runs. Every run and the screenshots are on <Link href={hrefFor('local-engines-suite')}>the local page</Link>.
       </p>
       <div className="table-scroll">
         <table>
@@ -155,7 +155,7 @@ function Machine() {
     ['Memory', '64 GB unified'],
     ['OS', 'macOS 27.0.1'],
     ['Harness', 'pi 1.10.0'],
-    ['Memory pressure', 'Swap sat at 6–9 GB in normal runs; runs that ended above 12 GB were set aside and repeated. See the local results page.'],
+    ['Memory pressure', 'The December 21 agent and decode runs recorded zero new swap-outs with 26.4 GiB already allocated. The December 12 suite used a different swap check.'],
   ]
   return (
     <section className="wrap"><div className="panel">
