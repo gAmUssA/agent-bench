@@ -60,8 +60,8 @@ case $provider in
                curl -sf --max-time 5 http://localhost:11434/api/version >/dev/null \
                    || { echo "ollama daemon unreachable"; exit 1; } ;;
     omlx)      pi_prov=omlx;      oc_prov=omlx
-               curl -sf --max-time 5 http://localhost:8000/v1/models >/dev/null \
-                   || { echo "oMLX unreachable on :8000"; exit 1; } ;;
+               bash "$HERE/tools/omlx.sh" probe || exit $?
+               omlx_version=$(bash "$HERE/tools/omlx.sh" version) || omlx_version=unknown ;;
     # rec (Recursive's MLX engine) mints a local key. pi fetches it itself
     # (pi/models.json); OpenCode reads REC_API_KEY (opencode/opencode.json).
     # REC_BASE_URL points the probe at another serve address (a loopback stub
@@ -316,7 +316,9 @@ prev=""; [[ -f "$dest" ]] && prev=$(<"$dest")
             ollama/*) digest=$(awk -v m="${m#ollama/}" '$1==m{print $2; exit}' <<<"$ollama_list")
                       [[ -n "$digest" ]] || digest=$(awk -F'|' -v h=" $h " -v t=" $t " -v m=" \`$m\` " \
                           '$2==h && $3==t && $4==m {d=$5; gsub(/[ `]/, "", d); print d; exit}' <<<"$prev") ;;
-            omlx/*|rec/*|splash/*) digest=local ;;
+            omlx/*) saved=$(bash "$HERE/tools/omlx.sh" settings "${m#omlx/}") || saved=unknown
+                    digest="oMLX $omlx_version saved $saved" ;;
+            rec/*|splash/*) digest=local ;;
             *) digest=hosted ;;
         esac
         full=$([[ "$vok" == "$vn" && "$hok" == "$hn" && "$tam" == no ]] && echo "**$vok/$vn**" || echo "$vok/$vn")

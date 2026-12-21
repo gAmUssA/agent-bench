@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build bench-results/local-engines-suite.md from the raw suite results under ~/.cache/agent-bench.
 
-    python3 agent-bench/tools/suite-report.py > bench-results/local-engines-suite.md
+    uv run --no-project python agent-bench/tools/suite-report.py > bench-results/local-engines-suite.md
 
 Reads: <task>/<setup>-s<N>/{out/result.json,session/*.jsonl,app/**} for the contests, suite/ab/*.md (ledger),
 suite-hard/ab/*.md (shop, planner), junie/ab/rep<N>/results.tsv and <task>/junie-blend-rep<N> for Junie.
@@ -14,8 +14,12 @@ import re
 import statistics as st
 import sys
 from datetime import date
+from pathlib import Path
 
-R = os.path.expanduser("~/.cache/agent-bench")
+LEGACY_ROOT = os.path.expanduser("~/.cache/agent-bench")
+R = os.environ.get("BENCH_ROOT") or LEGACY_ROOT
+HISTORICAL = os.path.abspath(R) == LEGACY_ROOT
+MICRO = "suite-micro-off" if os.getenv("OMLX_CACHE") == "off" else "suite-micro"
 SETUPS = [  # key (contest dir), ledger key, label, engine
     ("qwen4-oq4e", "qwen4-oq4e", "Qwen4-35B-A3B oQ4e", "oMLX"),
     ("inkling-oq4e", "inkling-oq4e", "Inkling 2 Mini oQ4e", "oMLX"),
@@ -44,10 +48,15 @@ def spread(vals, f=fmt):
     return f"{f(st.median(vals))} ({f(min(vals))}-{f(max(vals))})" if len(vals) > 1 else f(vals[0])
 
 
+def read_lines(path):
+    with open(path, errors="replace") as stream:
+        yield from stream
+
+
 def session_stats(d):
     turns = tok = 0
     for f in glob.glob(d + "/session/*.jsonl"):
-        for line in open(f, errors="ignore"):
+        for line in read_lines(f):
             try:
                 o = json.loads(line)
             except ValueError:
@@ -59,7 +68,7 @@ def session_stats(d):
     lines = 0
     for p in glob.glob(d + "/app/**/*", recursive=True):
         if os.path.isfile(p) and "/.build/" not in p and "/target/" not in p and p.endswith((".swift", ".html", ".js", ".css", ".rs")):
-            lines += sum(1 for _ in open(p, errors="ignore"))
+            lines += sum(1 for _ in read_lines(p))
     return turns, tok, lines
 
 
@@ -70,7 +79,7 @@ def contest_cells(task, key):
         f = d + "/out/result.json"
         if not m or not os.path.exists(f):
             continue
-        j = json.load(open(f))
+        j = json.loads(Path(f).read_text())
         runs.append((int(m.group(1)), j["status"] == "passed", j["rounds"], j["seconds"], *session_stats(d)))
     return runs
 
@@ -82,7 +91,7 @@ def table_contest(task):
         if not runs:
             out.append(f"| {label(s)} | - | - | - | - | - | - |")
             continue
-        timed = [r for r in runs if not (task in GATE_V1 and r[0] == 1 and len(runs) > 1)]
+        timed = [r for r in runs if not (HISTORICAL and task in GATE_V1 and r[0] == 1 and len(runs) > 1)]
         ok = sum(1 for r in runs if r[1])
         out.append(f"| {label(s)} | {ok}/{len(runs)} | {', '.join(str(r[2]) for r in runs)} | {spread([r[3] for r in timed])} | "
                    f"{spread([r[4] for r in timed])} | {spread([r[5] for r in timed])} | {spread([r[6] for r in timed])} |")
@@ -93,8 +102,11 @@ def agent_rows(base):
     """{ledger-key: {task: [(visible, hidden, secs, turns)]}} from the agent-bench markdown reports."""
     res = {}
     for f in glob.glob(base + "/ab/*-rep[0-9]*.md"):
-        key = re.match(r"(.*)-rep\d+\.md$", os.path.basename(f)).group(1)
-        for line in open(f):
+        match = re.fullmatch(r"(.*)-rep\d+\.md", os.path.basename(f))
+        if not match:
+            continue
+        key = match.group(1)
+        for line in read_lines(f):
             if line.startswith("| pi |"):
                 c = [x.strip().strip("*") for x in line.split("|")]
                 if len(c) < 11:
@@ -125,8 +137,11 @@ def table_agent(base, tasks):
 def junie_section():
     lines = ["| Task | Run | Result | Time (s) |", "|---|---|---|---|"]
     for f in sorted(glob.glob(R + "/junie/ab/rep*/results.tsv")):
-        n = re.search(r"rep(\d+)", f).group(1)
-        for row in open(f):
+        match = re.fullmatch(r"rep(\d+)", Path(f).parent.name)
+        if not match:
+            continue
+        n = match.group(1)
+        for row in read_lines(f):
             c = row.rstrip("\n").split("\t")
             if len(c) > 9 and c[0] == "junie":
                 lines.append(f"| ledger | {n} | visible {c[3]}/{c[4]}, hidden {c[5]}/{c[6]} | {c[8]} |")
@@ -134,48 +149,44 @@ def junie_section():
         for d in sorted(glob.glob(f"{R}/{task}/junie-blend-rep[0-9]")):
             f = d + "/out/result.json"
             if os.path.exists(f):
-                j = json.load(open(f))
+                j = json.loads(Path(f).read_text())
                 lines.append(f"| {task} | {d[-1]} | {j['status']} in {j['rounds']} round(s) | {fmt(j['seconds'])} |")
     return "\n".join(lines)
 
 
 def health_section():
-    """Swap and engine versions from the telemetry each contest writes; a run ending near full swap is flagged."""
-    rows, versions, flagged = 0, {}, []
-    for f in glob.glob(R + "/*/telemetry.tsv"):
-        for line in open(f):
-            c = line.rstrip("\n").split("\t")
-            if len(c) < 9 or c[1] != "end":
+    samples = []
+    versions = set()
+    flagged = []
+    for stage in ("suite", "suite-hard"):
+        for report in (Path(R) / stage / "ab").glob("*-rep*.md"):
+            for line in read_lines(report):
+                fields = line.split("|")
+                if len(fields) >= 6 and fields[4].strip().startswith("`oMLX "):
+                    versions.add(" ".join(field.strip(" `") for field in fields[3:5]))
+    for path in sorted(Path(R).glob("*/telemetry.tsv")):
+        if path.parent.name.startswith("suite-micro") and path.parent.name != MICRO:
+            continue
+        for line in path.read_text().splitlines():
+            c = line.split("\t")
+            if len(c) < 9 or c[1] not in ("end", "decode"):
                 continue
-            rows += 1
+            saved = f", saved {c[9]}" if len(c) > 9 and c[9] != "-" else ""
+            versions.add(f"{c[3]} {c[7]}, pi {c[8]}{saved}")
             try:
-                used, total = float(c[4]), float(c[5])
+                used = float(c[4])
             except ValueError:
                 continue
-            versions[c[3]] = (c[7], c[8])
-            if used > SWAP_FLAG_MB:  # the swap file grows on demand, so used/total says little; healthy runs sat at 6-9 GB
-                flagged.append(f"{c[2]} / {c[3]} at {c[0]}: swap {used / 1024:.1f} of {total / 1024:.1f} GB")
-    ok = []
-    for f in glob.glob(R + "/*/telemetry.tsv"):
-        for line in open(f):
-            c = line.rstrip("\n").split("\t")
-            if len(c) >= 9 and c[1] == "end":
-                try:
-                    ok.append((float(c[4]) / 1024, c[3], c[0]))
-                except ValueError:
-                    pass
-    kept = [x for x in ok if x[0] <= SWAP_FLAG_MB / 1024]
-    out = [f"Swap was sampled at the start and end of each contest ({rows} finished runs sampled). Normal use was {min(x[0] for x in kept):.0f}-{max(x[0] for x in kept):.0f} GB."]
+            if c[1] == "end":
+                samples.append(used / 1024)
+            if used > SWAP_FLAG_MB:
+                flagged.append(f"- {c[2]} / {c[3]} at {c[0]} used {used / 1024:.1f} GiB of swap.")
+    out = [f"{len(samples)} contest swap samples ranged from {min(samples):.1f} to {max(samples):.1f} GiB."
+           if samples else "No contest swap samples available."]
     if flagged:
-        out.append(f"{len(flagged)} runs ended with more than 12 GB of swap in use, all of them Flint 1.1 on rec. A run that pages says little about the model, so those runs were set aside and repeated; the tables hold only the repeats.")
-    else:
-        out.append("No run ended with more than 12 GB of swap in use.")
-    eng = {}
-    for x in SETUPS:
-        if x[0] in versions and x[3] not in eng:
-            eng[x[3]] = versions[x[0]][0].split()[-1]
-    if eng:
-        out.append("\nEngine versions: " + "; ".join(f"{k} {v}" for k, v in eng.items()) + f"; pi {next(iter(versions.values()))[1]}.")
+        out += ["\nReview samples above 12 GiB before comparing times.\n", *flagged]
+    if versions:
+        out += ["\nRecorded configurations\n", *(f"- {v}" for v in sorted(versions))]
     return "\n".join(out)
 
 
@@ -194,21 +205,45 @@ def gallery():
     return "\n".join(out)
 
 
+def decode_metrics(key):
+    path = Path(R) / MICRO / f"decode-{key}.log"
+    rows = []
+    if path.is_file():
+        for line in path.read_text().splitlines():
+            if line.startswith("run "):
+                rows.append(dict(re.findall(r"(\w+)=([0-9]+(?:\.[0-9]+)?)", line)))
+    values = []
+    for metric in ("client_ttft_s", "prefill_tps", "cached_tokens", "reasoning_tokens"):
+        samples = [float(row[metric]) for row in rows if metric in row]
+        values.append(f"{st.median(samples):g}" if samples else "-")
+    return " | ".join(values)
+
+
+def decode_rows():
+    path = Path(R) / MICRO / "decode.tsv"
+    seen = {}
+    if path.is_file():
+        for line in path.read_text().splitlines()[1:]:
+            fields = line.split("\t")
+            if len(fields) >= 5:
+                key = "mtplx" if fields[1] == "mtplx-inkling" else fields[1]
+                seen[key] = fields
+    return seen
+
+
 def decode_table():
-    f = R + "/suite-micro/decode.tsv"
-    if not os.path.exists(f):
+    seen = decode_rows()
+    if not seen:
         return ""
     names = {s[0]: label(s) for s in SETUPS}
-    seen = {}
-    for line in list(open(f))[1:]:
-        c = line.rstrip("\n").split("\t")
-        if len(c) >= 5:
-            seen[c[1]] = c  # the latest measurement per setup
-    out = ["Five generations of a fixed prompt per setup, one engine running at a time. Tokens per second, median (lowest-highest).", "", "| Setup | Tokens/s |", "|---|---|"]
+    cache = "off" if MICRO.endswith("-off") else "default"
+    out = [f"Five timed generations per setup. Medians with the decode range in parentheses. oMLX prefix cache {cache}.", "",
+           "| Setup | Tokens/s | First token (s) | Prefill tokens/s | Cached tokens | Reasoning tokens |",
+           "|---|---|---|---|---|---|"]
     for s in SETUPS:
         c = seen.get(s[0])
         if c:
-            out.append(f"| {names[s[0]]} | {float(c[2]):.0f} ({float(c[3]):.0f}-{float(c[4]):.0f}) |")
+            out.append(f"| {names[s[0]]} | {float(c[2]):.0f} ({float(c[3]):.0f}-{float(c[4]):.0f}) | {decode_metrics(c[1])} |")
     return "\n".join(out)
 
 
@@ -218,23 +253,17 @@ def export_json(path):
     for base in (R + "/suite", R + "/suite-hard"):
         for k, v in agent_rows(base).items():
             ab.setdefault(k, {}).update(v)
-    dec = {}
-    f = R + "/suite-micro/decode.tsv"
-    if os.path.exists(f):
-        for line in list(open(f))[1:]:
-            c = line.rstrip("\n").split("\t")
-            if len(c) >= 5:
-                dec[c[1]] = [float(c[2]), float(c[3]), float(c[4])]
+    dec = {key: list(map(float, row[2:5])) for key, row in decode_rows().items()}
     out = {"generated": str(date.today()), "setups": []}
     for key, lkey, name, engine in SETUPS[:4]:
         tasks = {}
         for task, _ in CONTESTS:
             runs = contest_cells(task, key)
             tasks[task] = [{"rep": r[0], "passed": r[1], "rounds": r[2], "seconds": r[3], "turns": r[4], "tokens": r[5], "lines": r[6],
-                            "counted": not (task in GATE_V1 and r[0] == 1 and len(runs) > 1)} for r in runs]
+                            "counted": not (HISTORICAL and task in GATE_V1 and r[0] == 1 and len(runs) > 1)} for r in runs]
         agent = {t: [{"visible": r[0], "hidden": r[1], "seconds": r[2], "turns": r[3]} for r in rs] for t, rs in ab.get(lkey, {}).items()}
         out["setups"].append({"key": key, "label": name, "engine": engine, "contests": tasks, "agent": agent, "decode": dec.get(key)})
-    json.dump(out, open(path, "w"), indent=1)
+    Path(path).write_text(json.dumps(out, indent=1) + "\n")
 
 
 def main():
@@ -242,10 +271,24 @@ def main():
         export_json(sys.argv[sys.argv.index("--json") + 1])
         return
     reps = max([r[0] for s in SETUPS for t, _ in CONTESTS for r in contest_cells(t, s[0])] or [0])
+    if not HISTORICAL:
+        print(f"# Local coding agents ({date.today()})\n")
+        for stage, tasks in [("suite", ["ledger"]), ("suite-hard", ["shop", "planner", "monorepo"])]:
+            if glob.glob(f"{R}/{stage}/ab/*.md"):
+                print(table_agent(f"{R}/{stage}", tasks), "\n")
+        for task, title in CONTESTS:
+            if any(contest_cells(task, s[0]) for s in SETUPS):
+                print(f"## {title}\n")
+                print(table_contest(task), "\n")
+        if table := decode_table():
+            print("## Decode speed\n", table, "\n", sep="\n")
+        print("## Run health\n")
+        print(health_section())
+        return
     print(f"# Local coding agents on a Mac Studio M5 Max: {reps} repetitions, four setups ({date.today()})\n")
-    print(open(os.path.join(os.path.dirname(__file__), "suite-summary.md")).read().rstrip())
+    print(Path(__file__).with_name("suite-summary.md").read_text().rstrip())
     print("\n## About this test\n")
-    print(open(os.path.join(os.path.dirname(__file__), "suite-intro.md")).read().rstrip())
+    print(Path(__file__).with_name("suite-intro.md").read_text().rstrip())
     print("\n## Agent tasks\n")
     print("Visible tests are 8 per task and always passed. Hidden tests are the ones the agent never sees. Time is per task.\n")
     print("### Ledger (easy)\n")
@@ -265,9 +308,9 @@ def main():
     print("\n## Run health\n")
     print(health_section())
     print("\n## JetBrains Junie Local (separate harness)\n")
-    print(open(os.path.join(os.path.dirname(__file__), "suite-junie.md")).read().rstrip() + "\n")
+    print(Path(__file__).with_name("suite-junie.md").read_text().rstrip() + "\n")
     print(junie_section())
-    print("\n" + open(os.path.join(os.path.dirname(__file__), "suite-method.md")).read().rstrip())
+    print("\n" + Path(__file__).with_name("suite-method.md").read_text().rstrip())
 
 
 if __name__ == "__main__":

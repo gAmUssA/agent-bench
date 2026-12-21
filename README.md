@@ -9,6 +9,7 @@ Benchmarks for local models on Apple Silicon. Results are published at
   Hidden tests and a tamper check grade the result. Usage is in the script header.
 - `ollama-code-bench.sh`, `ollama-bench.sh`, `bench-record.sh` run the older single-prompt coding
   and decode benchmarks and record one file per machine.
+- [Local suite runs](agent-bench/tools/suite-runs.md) covers oMLX authentication, prefix cache controls, saved decoder settings and safe retries.
 - `agent-bench/tools/compare-decode.py` measures greedy decode tokens per second.
 - `agent-bench/repro/splash/` reproduces the Splash runs from a clean machine.
 - `bench-results/` holds the results; the Pages site renders them.
@@ -28,8 +29,7 @@ bash scripts/run-tests.sh
 
 ## Publishing results
 
-Pages serves the repository root from `main` (Jekyll, `_config.yml`). Add a markdown file under
-`bench-results/` and link it from `index.md`.
+Pages builds the React site from `main`. Add a Markdown file under `bench-results/` and register the result in `site/src/lib/data.ts`.
 
 Licensed MIT.
 
@@ -37,5 +37,5 @@ Licensed MIT.
 
 `site/` holds the Vite + React app behind https://gamov.io/agent-bench/. Run it locally with `cd site && npm ci && npm run dev`;
 `npm test` runs its tests and `npm run build` writes `site/dist`. After a new run, regenerate the pages and chart data with
-`python3 agent-bench/tools/suite-report.py > bench-results/local-engines-suite.md` and `--json site/src/data/local-suite.json`
+`uv run --no-project --no-python-downloads python agent-bench/tools/suite-report.py > bench-results/local-engines-suite.md` and `--json site/src/data/local-suite.json`
 (and the same with `radius-report.py` for the hosted page). The decision is recorded in `docs/adr/0001-react-site-built-in-actions.md`.

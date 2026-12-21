@@ -32,7 +32,7 @@ use_engine() {  # make $1 the only engine holding a model, and wait until it ans
     ollama) pkill -f omlx-server; unload_ollama
             for _ in $(seq 1 30); do curl -sf -m3 localhost:11434/api/version >/dev/null && return 0; sleep 5; done ;;
     omlx)   unload_ollama; pgrep -f omlx-server >/dev/null || open -a oMLX
-            for _ in $(seq 1 60); do curl -sf -m3 localhost:8000/v1/models -H 'Authorization: Bearer omlx' >/dev/null && return 0; sleep 5; done ;;
+            bash "$HERE/tools/omlx.sh" probe 60; return $? ;;
   esac
   return 1
 }
@@ -58,7 +58,7 @@ for rep in $(seq 1 "$REPS"); do
       bash "$REPO/ollama-code-bench-one.sh" "$model" > "$OVN/cb/$name-rep$rep.log" 2>&1; log "$name rep$rep: code bench exit $?"
     fi
 
-    use_engine "$prov" || log "$name: engine not ready for the agent bench"
+    use_engine "$prov" || { log "$name: engine not ready for the agent bench"; continue; }
     log "$name rep$rep: agent bench start"
     AGENT_BENCH_OUT="$OVN/ab/$name-rep$rep" AGENT_BENCH_REPORT="$OVN/ab/$name-rep$rep.md" \
       bash "$HERE/agent-bench.sh" -h pi -t ledger,shop,planner -p "$prov" "$model" > "$OVN/ab/$name-rep$rep.log" 2>&1; log "$name rep$rep: agent bench exit $?"
