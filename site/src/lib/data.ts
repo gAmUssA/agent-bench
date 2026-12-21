@@ -28,8 +28,8 @@ export const HOSTED: Bar[] = [
 ]
 
 export const RECS = [
-  'For a local default, use Inkling 2 Mini on oMLX. It passed all 12 contest runs and every hidden test, and oMLX is a Mac app with an OpenAI-compatible server, so it is the simplest install. MTPLX gave the same results; the gap between them was smaller than the run-to-run spread.',
-  'For the shortest local wait, use Qwen4-35B-A3B on oMLX. It was quickest to a working app, but it missed 2 of 6 hidden shop tests in every run, so read its diff.',
+  'Inkling 2 Mini is my local default. On oMLX 0.8.7 it passed 84 of 84 hidden checks and finished the four Python tasks in a median of 192 seconds.',
+  'Qwen4 finished Shop in 50 seconds at the median, nine seconds ahead of Inkling. It missed two discount cases in one of five attempts.',
   'Flint 1.1 on rec decodes about twice as fast as the others and still finished app builds last (weather app 1,840 s against 256 s for Qwen4). Keep it for small bounded fixes.',
   'For a hosted default, use GLM-5.3 Flash on Radius. It passed everything and built four apps in 69 to 233 s each, $0.06 at list price.',
   'For a bigger hosted model, Kimi K3.1 Pro passed everything in one round, 179 to 368 s per contest, about $1 for the four.',
@@ -37,6 +37,7 @@ export const RECS = [
 ]
 
 export const CURRENT = [
+  { slug: 'omlx-0-8-7', title: 'Qwen4 and Inkling on oMLX 0.8.7', sub: '28 coding trials, 20 decode measurements and two new Three.js horses. Inkling passed all 84 hidden checks.' },
   { slug: 'local-engines-suite', title: 'Local coding agents, four setups', sub: 'Eight tasks, three runs each: Qwen4, Inkling 2 Mini and Flint 1.1 on oMLX, MTPLX and rec, with screenshots.' },
   { slug: 'hosted-models-radius', title: 'Hosted models on Radius', sub: 'Seven models, including free Flint, on the same suite: speed, cost and what they built.' },
   { slug: 'fireship-horse', title: 'Fireship\'s horse prompt', sub: 'One prompt, nine setups: local and hosted models build an interactive 3D horse with Three.js.' },

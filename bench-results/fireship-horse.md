@@ -1,5 +1,7 @@
 # Fireship's horse prompt, nine setups, one attempt each (2026-12-18)
 
+[See the December 21 Qwen4 and Inkling rerun on oMLX 0.8.7](omlx-0-8-7) for both new horses and a comparison with the original times below.
+
 ## TL;DR
 
 Fireship benchmarks models with a single prompt, so I ran it on my setups. The prompt, word for word and sent once with no retries and no feedback:
