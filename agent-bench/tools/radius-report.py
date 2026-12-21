@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Build bench-results/hosted-models-radius.md from the raw results of suite-radius.sh under ~/.cache/agent-bench.
+"""Build bench-results/hosted-models-radius.md from the raw results of suite-radius.sh under BENCH_ROOT (default ~/.cache/agent-bench).
 
     python3 agent-bench/tools/radius-report.py > bench-results/hosted-models-radius.md
 
@@ -12,8 +11,10 @@ import os
 import re
 import sys
 from datetime import date
+from pathlib import Path
 
-R = os.path.expanduser("~/.cache/agent-bench")
+ARCHIVE = os.path.expanduser("~/.cache/agent-bench")
+R = os.environ.get("BENCH_ROOT") or ARCHIVE
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = [  # key, label, API list price in $ per million tokens (input/output), from the Radius model table
     ("flint", "Flint (recursive/flint)", "free"),
@@ -41,7 +42,7 @@ def agent_rows(key):
     f = f"{R}/suite-radius/ab/{key}-rep1.md"
     if not os.path.exists(f):
         return res
-    for line in open(f):
+    for line in Path(f).read_text().splitlines():
         if line.startswith("| pi |"):
             c = [x.strip().strip("*") for x in line.split("|")]
             if len(c) >= 11:
@@ -49,15 +50,17 @@ def agent_rows(key):
     return res
 
 
+def read_lines(path):
+    with open(path) as stream:
+        yield from stream
+
+
 def session(d):
     turns = out = 0
     cost = 0.0
     for f in glob.glob(d + "/session/*.jsonl"):
-        for line in open(f, errors="ignore"):
-            try:
-                m = json.loads(line).get("message") or {}
-            except ValueError:
-                continue
+        for line in read_lines(f):
+            m = json.loads(line).get("message") or {}
             if m.get("role") == "assistant":
                 turns += 1
                 u = m.get("usage") or {}
@@ -72,7 +75,7 @@ def contest(task, key):
     f = d + "/out/result.json"
     if not os.path.exists(f):
         return None
-    j = json.load(open(f))
+    j = json.loads(Path(f).read_text())
     return (j["status"] == "passed", j["rounds"], j["seconds"], *session(d))
 
 
@@ -99,8 +102,11 @@ def table_contest(task):
 def table_cost():
     out = ["| Model | List price, $ per million tokens (in / out) | Cost of the four contests ($) |", "|---|---|---|"]
     for key, label, price in MODELS:
-        tot = sum(c[5] for t, _ in CONTESTS if (c := contest(t, key)))
-        out.append(f"| {label} | {price} | {'free' if key == 'flint' else f'{tot:.2f}'} |")
+        costs = [c[5] for task, _ in CONTESTS if (c := contest(task, key))]
+        total = "-"
+        if len(costs) == len(CONTESTS):
+            total = "free" if key == "flint" else f"{sum(costs):.2f}"
+        out.append(f"| {label} | {price} | {total} |")
     return "\n".join(out)
 
 
@@ -118,42 +124,63 @@ def gallery():
 
 
 def read(name):
-    return open(os.path.join(HERE, name)).read().rstrip()
+    return (Path(HERE) / name).read_text().rstrip()
+
+
+def measurements(c):
+    passed, rounds, seconds, turns, tokens, cost = c
+    return {
+        "passed": passed, "rounds": rounds, "seconds": seconds, "turns": turns,
+        "tokens": tokens, "cost": cost, "capped": seconds >= 2700,
+    }
 
 
 def export_json(path):
-    """Structured copy of the tables for the site's charts."""
+    """Horse is separate so existing charts total only the four app builds."""
     out = {"generated": str(date.today()), "models": []}
     for key, label, price in MODELS:
-        contests = {}
-        for task, _ in CONTESTS:
-            c = contest(task, key)
-            if c:
-                contests[task] = {"passed": c[0], "rounds": c[1], "seconds": c[2], "turns": c[3], "tokens": c[4], "cost": c[5], "capped": c[2] >= 2700}
+        contests = {t: measurements(c) for t, _ in CONTESTS if (c := contest(t, key))}
         agent = {t: {"visible": v[0], "hidden": v[1], "seconds": v[2], "turns": v[3]} for t, v in agent_rows(key).items()}
-        out["models"].append({"key": key, "label": label, "price": price, "contests": contests, "agent": agent})
-    json.dump(out, open(path, "w"), indent=1)
+        row = {"key": key, "label": label, "price": price, "contests": contests, "agent": agent}
+        if horse := contest("horse", key):
+            row["horse"] = measurements(horse)
+        out["models"].append(row)
+    Path(path).write_text(json.dumps(out, indent=1) + "\n")
 
 
 def main():
     if "--json" in sys.argv:
         export_json(sys.argv[sys.argv.index("--json") + 1])
         return
-    print(f"# Hosted open-weight models on Radius, same coding-agent suite: one run each ({date.today()})\n")
-    print(read("radius-summary.md"))
-    print("\n## About this test\n")
-    print(read("radius-intro.md"))
+    has_horse = any(Path(R, "horse", f"radius-{key}-s1", "out", "result.json").is_file() for key, _, _ in MODELS)
+    archived = R == ARCHIVE and not has_horse
+    if archived:
+        print(f"# Hosted open-weight models on Radius, same coding-agent suite: one run each ({date.today()})\n")
+        print(read("radius-summary.md"))
+        print("\n## About this test\n")
+        print(read("radius-intro.md"))
+    else:
+        print(f"# Hosted models on Radius ({date.today()})\n")
+        print("First repetition only. A dash means the result is unavailable.")
     print("\n## Agent tasks\n")
-    print("Hidden tests are the ones the agent never sees. Visible tests were 8 of 8 (7 of 7 on monorepo) in every run except Mistral Large 4 on ledger (a gateway error; see Method). Time is per task.\n")
+    if archived:
+        print("Hidden tests are the ones the agent never sees. Visible tests were 8 of 8 (7 of 7 on monorepo) in every run except Mistral Large 4 on ledger (a gateway error; see Method). Time is per task.\n")
     print(table_agent())
     for task, title in CONTESTS:
+        if not archived and task == "flappy":
+            title = "Tap-to-fly game (one HTML file)"
         print(f"\n## {title}\n")
         print(table_contest(task))
-    print("\n## Cost\n")
+    if has_horse:
+        print("\n## Three.js horse\n")
+        print("One attempt per model. A pass records a rendered canvas. Inspect the screenshots for anatomy, orbit and zoom.\n")
+        print(table_contest("horse"))
+    print("\n## Cost\n" if archived else "\n## Cost of the four apps, excluding Horse\n")
     print(table_cost())
-    print("\n## What they built\n")
-    print(gallery())
-    print("\n" + read("radius-method.md"))
+    if archived:
+        print("\n## What they built\n")
+        print(gallery())
+        print("\n" + read("radius-method.md"))
 
 
 if __name__ == "__main__":

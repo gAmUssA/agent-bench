@@ -39,7 +39,7 @@ export const RECS = [
 export const CURRENT = [
   { slug: 'omlx-0-8-7', title: 'Qwen4 and Inkling on oMLX 0.8.7', sub: '28 coding trials, 20 decode measurements and two new Three.js horses. Inkling passed all 84 hidden checks.' },
   { slug: 'local-engines-suite', title: 'Local coding agents, four setups', sub: 'Eight tasks, three runs each: Qwen4, Inkling 2 Mini and Flint 1.1 on oMLX, MTPLX and rec, with screenshots.' },
-  { slug: 'hosted-models-radius', title: 'Hosted models on Radius', sub: 'Seven models, including free Flint, on the same suite: speed, cost and what they built.' },
+  { slug: 'hosted-models-radius', title: 'Hosted models on Radius', sub: 'Seven models on the coding suite, plus six Three.js horse attempts with timings and visual checks.' },
   { slug: 'fireship-horse', title: 'Fireship\'s horse prompt', sub: 'One prompt, nine setups: local and hosted models build an interactive 3D horse with Three.js.' },
 ]
 

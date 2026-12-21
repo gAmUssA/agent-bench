@@ -28,6 +28,21 @@ This is one run per model. Gaps of a few tens of seconds, and the order of model
 
 Three models in the Radius price table are not on my plan and were not tested: MiniMax M3, MiniMax M3.1 Flash and GLM-5.4. The gateway answers them with `402 plan_model_not_included`.
 
+## Three.js horse on Radius, December 18
+
+Six hosted models got the same two-line prompt to build an interactive 3D horse. Five produced a horse you could orbit and zoom. GLM-5.3 Flash finished first. Kimi K3.1 Pro made the most convincing horse to my eye. The DeepSeek page drew a canvas but never got past the loading screen.
+
+| Model and demo | Seconds | Orbit and zoom | What appeared |
+|---|---:|---|---|
+| [GLM-5.3 Flash](../demos/horse/glm-5.3-flash/) | 255 | Yes | A small blocky horse among pine trees |
+| [Kimi K3](../demos/horse/kimi-k3/) | 673 | Yes | An angular horse with coat and gait controls |
+| [GLM-5.3](../demos/horse/glm-5.3/) | 747 | Yes | A ranch with a day and night slider |
+| [Kimi K3.1 Pro](../demos/horse/kimi-k3.1-pro/) | 945 | Yes | A rounded horse with a coat picker |
+| [Mistral Large 4](../demos/horse/mistral-large-4/) | 2,687 | Yes | A park with fences, keyboard riding and camera controls |
+| [DeepSeek V4.1 Flash](../demos/horse/deepseek-v4.1-flash/) | 2,712 | No | Loading screen at timeout |
+
+The [horse comparison](fireship-horse) includes the prompt, screenshots and local entries. Kimi K3’s time covers the first round only because a harness bug sent empty follow-ups. DeepSeek’s time includes the render check after the 45-minute limit. Flint did not enter this round. The four-app cost and time charts below exclude Horse.
+
 ## About this test
 
 This page repeats the suite from [Local coding agents on a Mac Studio M5 Max](local-engines-suite) with hosted models. The tasks, prompts, agent (pi 1.10.0) and automated checks are the same, and the task descriptions on that page apply here. Ledger, shop, planner and monorepo are small Python fixes judged by hidden tests. The weather app, Flappy Bird, the Benford page and the Benford page with a Rust backend are built from nothing and judged by a check the model never sees.
