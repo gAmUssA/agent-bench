@@ -12,7 +12,8 @@ main() (
   mkdir "$HOME/.omlx"
   printf '%s\n' '{"models":{"a-mtp":{"trust_remote_code":true},"b":{"mtp_enabled":true},"c":{"dflash_enabled":true,"dflash_draft_quant_weight_bits":4}}}' > "$HOME/.omlx/model_settings.json"
   python3 - "$tmp/port" <<'PY' &
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
+from socketserver import TCPServer
 from pathlib import Path
 import sys
 class Handler(BaseHTTPRequestHandler):
@@ -27,8 +28,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
         self.wfile.write(data)
-server = HTTPServer(("127.0.0.1", 0), Handler)
-Path(sys.argv[1]).write_text(str(server.server_port))
+# Avoid the reverse lookup performed by HTTPServer on the CI runner.
+server = TCPServer(("127.0.0.1", 0), Handler)
+Path(sys.argv[1]).write_text(str(server.server_address[1]))
 server.serve_forever()
 PY
   pid=$!
