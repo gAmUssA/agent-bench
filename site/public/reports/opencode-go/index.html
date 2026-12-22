@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenCode Go on four coding tasks · Agent Bench</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1160px;padding:40px 5vw 64px;font:16px/1.5 -apple-system,system-ui,sans-serif;color:#142738;background:#fbfbf8;font-variant-numeric:tabular-nums}
+h1,h2{letter-spacing:-.035em;line-height:1.12;margin:.4em 0}
+h1{font-size:clamp(32px,5vw,56px)}h2{margin-top:1.6em}
+a{color:#005b9c}p{max-width:76ch;margin:.6em 0}.intro{font-size:20px}
+nav{color:#00645c;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap}
+td,th{padding:9px;border-bottom:1px solid #d6dedc}th,output{color:#475867}
+td:first-child,th:first-child{text-align:left;padding-left:0;font-weight:600}
+tbody tr:hover{background:#edf4f1}.miss{color:#a03916;font-weight:600}
+.scroll{overflow:auto}#suites td:nth-child(3){min-width:148px}
+.bar{display:grid;grid-template-columns:1fr 45px;gap:6px;align-items:center}
+.bar i{background:#00867a;height:10px}.miss i{background:#bf591f}
+form{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:16px 0}
+select{font:inherit;padding:5px;border:1px solid #9da7a8;border-radius:5px;color:inherit;background:white}
+footer{margin-top:24px}#status{color:#a03916}
+@media(max-width:600px){body{padding:24px 16px}.intro{font-size:18px}td,th{padding:8px 6px}#suites td:nth-child(3){min-width:108px}}
+</style>
+<main>
+<nav><a href="../../bench-results/opencode-go/">Agent Bench</a> &nbsp; / &nbsp; 22 December 2026</nav>
+<h1>OpenCode Go on four coding tasks</h1>
+<p class="intro">20 of 21 models that finished the suite passed every hidden check. GPT-6 Luna took 69 seconds and DeepSeek V4.1 Flash took 75. With one attempt per task, I’d treat that gap as a tie.</p>
+<p><a href="#attempts">Explore 85 trials</a> · <a href="trials.csv">Trials CSV</a> · <a href="verified.csv">Replay CSV</a> · <a id="totals" hidden download="opencode-go-suites.csv">Complete suites CSV</a></p>
+<noscript>Enable JavaScript to explore the data or download the CSV files above.</noscript>
+<p id="status" role="status">Loading results…</p>
+<h2>Complete suites</h2>
+<p>Sorted by tasks solved, hidden checks passed, then elapsed time. All times are in seconds. Shorter bars mean faster runs. Each model passed all 31 visible checks.</p>
+<div class="scroll" role="region" aria-label="Complete suites" tabindex="0">
+<table><thead><tr><th>Model</th><th>Hidden</th><th>Suite (s)</th><th>Solved</th><th>Ledger</th><th>Shop</th><th>Planner</th><th>Monorepo</th><th>Tools</th></tr></thead>
+<tbody id="suites"></tbody></table></div>
+<h2 id="attempts">Individual trials</h2>
+<p>Qwen3.8 Max completed only Ledger before the quota cutoff. Select “Misses only” to see where GLM-5.3 Flash missed two discounts involving mixed-case product IDs.</p>
+<form id="filters">
+  <label>Model <select id="model"><option value="">All models</option></select></label>
+  <label>Task <select id="task"><option value="">All tasks</option></select></label>
+  <label><input type="checkbox" id="miss"> Misses only</label>
+  <output id="count"></output>
+</form>
+<div class="scroll" role="region" aria-label="Filtered attempts" tabindex="0">
+<table><thead><tr><th>Model</th><th>Task</th><th>Hidden</th><th>Seconds</th><th>Visible</th><th>Turns</th><th>Tools</th><th>Failed calls</th><th>Output tokens</th></tr></thead>
+<tbody id="trials"></tbody></table></div>
+<h2>How to read these results</h2>
+<p>OpenCode 2.6.7 used the Go subscription for every session. Each task started in a clean folder with a 20-minute cutoff. Times include CLI startup, tools, network and inference. They exclude setup and grading.</p>
+<p>I reran the <a href="https://github.com/gAmUssA/agent-bench/tree/3f1e2238570cc27a6a1a03d5e39b880f294787d8/agent-bench/tasks">original tests</a> on fresh copies of the 85 submissions. A pass required a normal stop, unchanged tests and every check passing. Three attempts recovered from a failed tool call. All three passed.</p>
+<footer><a href="../../bench-results/opencode-go/">Read the findings and exclusions</a> · <a href="../../">All benchmarks</a></footer>
+</main>
+<script type="module" src="./report.js"></script>
+</html>

@@ -43,3 +43,19 @@ it('links the harness report, screenshots and data under the site base', () => {
     expect(statSync(resolve('..', file)).isFile()).toBe(true)
   }
 })
+
+it('links the Go report and public measurements from the hosted results', () => {
+  const page = bySlug.get('opencode-go')
+  const hosted = bySlug.get('hosted-models-radius')
+  if (!page || !hosted) throw new Error('Missing hosted report')
+  const markup = renderToStaticMarkup(<ResultPage page={page} />)
+  expect(renderToStaticMarkup(<ResultPage page={hosted} />)).toContain(`href="${BASE}bench-results/opencode-go"`)
+  for (const file of ['index.html', 'trials.csv', 'verified.csv']) {
+    const path = 'reports/opencode-go/' + file
+    expect(markup).toContain(`href="${BASE}${path}"`)
+    expect(statSync(resolve('public', path)).isFile()).toBe(true)
+  }
+  const image = 'bench-results/images/opencode-go/report.png'
+  expect(markup).toContain(`src="${BASE}${image}"`)
+  expect(statSync(resolve('..', image)).isFile()).toBe(true)
+})
