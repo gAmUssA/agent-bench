@@ -1,5 +1,7 @@
 # Local coding agents on a Mac Studio M5 Max: 3 repetitions, four setups (2026-12-12)
 
+**New results** · [Mistral 5 on the same Mac](mistral-5) compares Nano’s apps and coding results with Inkling and Qwen4.
+
 **December 21 update** · [Qwen4 and Inkling on oMLX 0.8.7](omlx-0-8-7) covers 28 new coding trials, cache measurements and two new horses. The charts and tables below cover the earlier four-setup comparison.
 
 ## TL;DR

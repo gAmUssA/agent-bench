@@ -37,6 +37,7 @@ export const RECS = [
 ]
 
 export const CURRENT = [
+  { slug: 'mistral-5', title: 'Mistral 5 on a 64 GB Mac', sub: 'Explore Nano’s apps and compare its 14 coding attempts with Inkling and Qwen4. See where Flash stalled.' },
   { slug: 'omlx-0-8-7', title: 'Qwen4 and Inkling on oMLX 0.8.7', sub: '28 coding trials, 20 decode measurements and two new Three.js horses. Inkling passed all 84 hidden checks.' },
   { slug: 'local-engines-suite', title: 'Local coding agents, four setups', sub: 'Eight tasks, three runs each: Qwen4, Inkling 2 Mini and Flint 1.1 on oMLX, MTPLX and rec, with screenshots.' },
   { slug: 'hosted-models-radius', title: 'Hosted models on Radius', sub: 'Seven models on the coding suite, plus six Three.js horse attempts with timings and visual checks.' },

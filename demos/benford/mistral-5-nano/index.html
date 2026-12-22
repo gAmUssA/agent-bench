@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benford's Law Visualizer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #5b6572;
+      --line: #dce3ea;
+      --blue: #2563eb;
+      --orange: #d97706;
+      --paper: #ffffff;
+      --background: #f4f7fb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    .app {
+      width: min(1100px, 100%);
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    header p { margin: 0; color: var(--muted); }
+
+    .panel, .chart-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(23, 32, 42, 0.04);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 650;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      resize: vertical;
+      border: 1px solid #c7d0da;
+      border-radius: 8px;
+      padding: 12px;
+      color: var(--ink);
+      background: #fbfdff;
+      font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+
+    textarea:focus {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 1px solid #c7d0da;
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: #f1f5f9; }
+    button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    #analyze { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+    #analyze:hover { background: #1d4ed8; }
+
+    .hint {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .stat {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 16px;
+    }
+
+    .stat-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat output {
+      display: block;
+      margin-top: 3px;
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #verdict {
+      margin: 0 0 18px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #e8f1ff;
+      color: #1e3a8a;
+      font-weight: 650;
+    }
+
+    #verdict[data-level="nonconforming"] {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    #verdict[data-level="marginal"] {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    #verdict[data-level="acceptable"] {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    #verdict[data-level="close"] {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .chart-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .chart-heading h2 { margin: 0; font-size: 1.1rem; }
+    .chart-heading span { color: var(--muted); font-size: 0.85rem; }
+
+    #chart {
+      display: block;
+      width: 100%;
+      min-width: 400px;
+      height: 320px;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+
+    @media (max-width: 600px) {
+      .app { padding: 20px 12px; }
+      .stats { grid-template-columns: 1fr; }
+      .chart-heading { display: block; }
+      .chart-heading span { display: block; margin-top: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Benford's Law Visualizer</h1>
+      <p>Compare the first significant digits in your numbers with the expected Benford distribution.</p>
+    </header>
+
+    <section class="panel" aria-label="Number input and analysis controls">
+      <label for="data">Numbers</label>
+      <textarea id="data" spellcheck="false" placeholder="Paste numbers here, separated by spaces, commas, or semicolons."></textarea>
+      <div class="controls">
+        <button id="analyze" type="button">Analyze</button>
+        <button id="sample-benford" type="button">Sample: Benford</button>
+        <button id="sample-uniform" type="button">Sample: Uniform 1–9999</button>
+      </div>
+      <p class="hint">Valid decimal tokens are counted; zero and invalid tokens are skipped.</p>
+    </section>
+
+    <section class="stats" aria-label="Analysis statistics">
+      <div class="stat">
+        <span class="stat-label">Counted numbers</span>
+        <output id="n">0</output>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Chi-square</span>
+        <output id="chi2">—</output>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Mean absolute deviation</span>
+        <output id="mad">—</output>
+      </div>
+    </section>
+
+    <div id="verdict" data-level="none">No valid numbers to analyze.</div>
+
+    <section class="chart-card" aria-label="Benford distribution chart">
+      <div class="chart-heading">
+        <h2>First significant digit</h2>
+        <span>Blue bars: observed · orange curve: Benford expectation</span>
+      </div>
+      <canvas id="chart" width="800" height="360" aria-label="Observed and expected frequencies for digits 1 through 9"></canvas>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+      const expected = digits.map(d => Math.log10(1 + 1 / d));
+      const numberPattern = /^[+-]?(?:(?:\d+(?:\.\d*)?)|(?:\.\d+))(?:[eE][+-]?\d+)?$/;
+
+      const data = document.getElementById('data');
+      const analyzeButton = document.getElementById('analyze');
+      const sampleBenfordButton = document.getElementById('sample-benford');
+      const sampleUniformButton = document.getElementById('sample-uniform');
+      const chart = document.getElementById('chart');
+      const nOutput = document.getElementById('n');
+      const chi2Output = document.getElementById('chi2');
+      const madOutput = document.getElementById('mad');
+      const verdict = document.getElementById('verdict');
+
+      function analyze() {
+        const tokens = data.value.split(/[\s,;]+/).filter(token => token.length > 0);
+        const counts = Array(9).fill(0);
+        let skipped = 0;
+
+        for (const token of tokens) {
+          if (!numberPattern.test(token)) {
+            skipped += 1;
+            continue;
+          }
+
+          // Remove the sign and exponent before finding the first non-zero
+          // digit in the mantissa. This also avoids numeric precision loss.
+          const mantissa = token.replace(/^[+-]/, '').split(/[eE]/)[0];
+          const firstNonZero = mantissa.match(/[1-9]/);
+          if (!firstNonZero) {
+            skipped += 1;
+            continue;
+          }
+
+          counts[Number(firstNonZero[0]) - 1] += 1;
+        }
+
+        const n = counts.reduce((sum, count) => sum + count, 0);
+        const freq = counts.map(count => n === 0 ? 0 : count / n);
+        let chi2 = null;
+        let mad = null;
+        let level = null;
+
+        if (n > 0) {
+          chi2 = expected.reduce((sum, e, index) => {
+            const center = n * e;
+            return sum + ((counts[index] - center) ** 2) / center;
+          }, 0);
+
+          mad = expected.reduce((sum, e, index) => {
+            return sum + Math.abs(freq[index] - e);
+          }, 0) / 9;
+
+          if (mad < 0.006) level = 'close';
+          else if (mad < 0.012) level = 'acceptable';
+          else if (mad < 0.015) level = 'marginal';
+          else level = 'nonconforming';
+        }
+
+        const analysis = {
+          n,
+          skipped,
+          counts,
+          freq,
+          expected: expected.slice(),
+          chi2,
+          mad,
+          level
+        };
+        window.benford = analysis;
+
+        nOutput.textContent = String(n);
+        chi2Output.textContent = chi2 === null ? '—' : chi2.toFixed(4);
+        madOutput.textContent = mad === null ? '—' : mad.toFixed(4);
+        verdict.setAttribute('data-level', level === null ? 'none' : level);
+
+        if (level === null) {
+          verdict.textContent = 'No valid numbers to analyze.';
+        } else {
+          const descriptions = {
+            close: 'close — the digits are consistent with Benford’s law.',
+            acceptable: 'acceptable — the digits are reasonably consistent with Benford’s law.',
+            marginal: 'marginal — there is some deviation from Benford’s law.',
+            nonconforming: 'nonconforming — the digits do not follow Benford’s law.'
+          };
+          verdict.textContent = descriptions[level];
+        }
+
+        drawChart(analysis);
+        return analysis;
+      }
+
+      function drawChart(analysis) {
+        const context = chart.getContext('2d');
+        if (!context) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const cssWidth = Math.max(400, chart.clientWidth || 800);
+        const cssHeight = Math.max(200, chart.clientHeight || 320);
+
+        // Set the backing store to the device pixel ratio while drawing in CSS
+        // pixels, so lines and labels remain sharp on high-DPI displays.
+        chart.width = Math.round(cssWidth * dpr);
+        chart.height = Math.round(cssHeight * dpr);
+        context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        context.clearRect(0, 0, cssWidth, cssHeight);
+
+        if (analysis.n === 0) {
+          context.fillStyle = '#5b6572';
+          context.font = '16px system-ui, sans-serif';
+          context.textAlign = 'center';
+          context.fillText('No valid numbers to analyze.', cssWidth / 2, cssHeight / 2);
+          return;
+        }
+
+        const left = 64;
+        const right = 24;
+        const top = 44;
+        const bottom = 54;
+        const plotWidth = cssWidth - left - right;
+        const plotHeight = cssHeight - top - bottom;
+        const baseline = top + plotHeight;
+        const maxValue = Math.max(...analysis.freq, ...analysis.expected);
+        const yMax = Math.max(0.4, maxValue * 1.15);
+        const y = value => baseline - (value / yMax) * plotHeight;
+
+        // Percentage axis and grid lines.
+        context.font = '12px system-ui, sans-serif';
+        context.textAlign = 'right';
+        for (let index = 0; index <= 4; index += 1) {
+          const value = yMax * index / 4;
+          const lineY = y(value);
+          context.strokeStyle = '#e5e9ee';
+          context.lineWidth = 1;
+          context.beginPath();
+          context.moveTo(left, lineY);
+          context.lineTo(left + plotWidth, lineY);
+          context.stroke();
+          context.fillStyle = '#5b6572';
+          context.fillText(`${Math.round(value * 100)}%`, left - 10, lineY + 4);
+        }
+
+        context.fillStyle = '#5b6572';
+        context.textAlign = 'left';
+        context.fillText('Frequency (%)', left, 18);
+
+        const slot = plotWidth / 9;
+        const barWidth = Math.min(38, slot * 0.58);
+
+        // Nine observed-frequency bars, including zero-count digits.
+        for (let index = 0; index < 9; index += 1) {
+          const centerX = left + index * slot + slot / 2;
+          const barX = centerX - barWidth / 2;
+          const barY = y(analysis.freq[index]);
+          context.fillStyle = '#2563eb';
+          context.fillRect(barX, barY, barWidth, baseline - barY);
+
+          context.fillStyle = '#17202a';
+          context.textAlign = 'center';
+          context.fillText(String(digits[index]), centerX, baseline + 28);
+        }
+
+        // Expected Benford curve and markers above the observed bars.
+        context.strokeStyle = '#d97706';
+        context.lineWidth = 2;
+        context.beginPath();
+        analysis.expected.forEach((e, index) => {
+          const x = left + index * slot + slot / 2;
+          const markerY = y(e);
+          if (index === 0) context.moveTo(x, markerY);
+          else context.lineTo(x, markerY);
+        });
+        context.stroke();
+
+        analysis.expected.forEach((e, index) => {
+          const x = left + index * slot + slot / 2;
+          context.fillStyle = '#d97706';
+          context.beginPath();
+          context.arc(x, y(e), 4, 0, Math.PI * 2);
+          context.fill();
+        });
+
+        context.fillStyle = '#5b6572';
+        context.textAlign = 'center';
+        context.fillText('First significant digit', left + plotWidth / 2, cssHeight - 8);
+      }
+
+      function makeBenfordSample() {
+        const total = 5000;
+        const rawCounts = expected.map(e => total * e);
+        const counts = rawCounts.map(value => Math.floor(value));
+        const remainder = total - counts.reduce((sum, count) => sum + count, 0);
+        const fractionalOrder = rawCounts.map((value, index) => ({
+          index,
+          fraction: value - Math.floor(value)
+        })).sort((a, b) => b.fraction - a.fraction);
+
+        // Use largest-remainder rounding so the generated sample closely
+        // matches the Benford probabilities while still containing 5000 values.
+        for (let index = 0; index < remainder; index += 1) {
+          counts[fractionalOrder[index].index] += 1;
+        }
+
+        const firstDigits = [];
+        counts.forEach((count, index) => {
+          for (let j = 0; j < count; j += 1) firstDigits.push(index + 1);
+        });
+
+        // Shuffle the digits to make the sample look like an ordinary list.
+        for (let index = firstDigits.length - 1; index > 0; index -= 1) {
+          const other = Math.floor(Math.random() * (index + 1));
+          const temporary = firstDigits[index];
+          firstDigits[index] = firstDigits[other];
+          firstDigits[other] = temporary;
+        }
+
+        return firstDigits.map(firstDigit => {
+          let value = String(firstDigit);
+          const extraDigits = 1 + Math.floor(Math.random() * 5);
+          for (let j = 0; j < extraDigits; j += 1) {
+            value += String(Math.floor(Math.random() * 10));
+          }
+          return value;
+        });
+      }
+
+      function makeUniformSample() {
+        const values = [];
+        for (let index = 0; index < 3000; index += 1) {
+          values.push(String(Math.floor(Math.random() * 9999) + 1));
+        }
+        return values;
+      }
+
+      analyzeButton.addEventListener('click', analyze);
+      sampleBenfordButton.addEventListener('click', () => {
+        data.value = makeBenfordSample().join(' ');
+        analyze();
+      });
+      sampleUniformButton.addEventListener('click', () => {
+        data.value = makeUniformSample().join(' ');
+        analyze();
+      });
+
+      window.addEventListener('resize', () => drawChart(window.benford));
+      analyze();
+    })();
+  </script>
+</body>
+</html>
