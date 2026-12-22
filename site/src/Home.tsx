@@ -19,6 +19,9 @@ function Hero() {
           The weather app, Flappy Bird and Benford's law pages are built from nothing and checked by a bot. A pass means the code worked.
         </p>
         <div className="btn-row">
+          <GlassButton size="lg" asChild>
+            <Link href={hrefFor('mistral-5')}>See Mistral 5 demos</Link>
+          </GlassButton>
           <GlassButton material="tinted" className="bg-blue-600 text-white" size="lg" onClick={() => document.getElementById('recommendations')?.scrollIntoView({ behavior: 'smooth' })}>
             What to run
           </GlassButton>
@@ -155,7 +158,7 @@ function Machine() {
     ['Memory', '64 GB unified'],
     ['OS', 'macOS 27.0.1'],
     ['Harness', 'pi 1.10.0'],
-    ['Memory pressure', 'The December 21 agent and decode runs recorded zero new swap-outs with 26.4 GiB already allocated. The December 12 suite used a different swap check.'],
+    ['Memory pressure', 'The December 21 oMLX coding and decode runs recorded zero new swap-outs. Mistral 5 ran separately in llama.cpp. The December 12 suite used a different swap check.'],
   ]
   return (
     <section className="wrap"><div className="panel">

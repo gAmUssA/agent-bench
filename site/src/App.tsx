@@ -6,7 +6,7 @@ import { Link } from './Link'
 import { bySlug } from './lib/content'
 import { BASE, routeFor } from './lib/routes'
 
-const LOCAL_PAGES = new Set(['local-engines-suite', 'omlx-0-8-7'])
+const LOCAL_PAGES = new Set(['local-engines-suite', 'omlx-0-8-7', 'mistral-5'])
 const HOSTED_PAGES = new Set(['hosted-models-radius'])
 
 export function App() {
