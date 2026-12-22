@@ -37,6 +37,7 @@ export const RECS = [
 ]
 
 export const CURRENT = [
+  { slug: 'opencode-go', title: 'OpenCode Go on four coding tasks', sub: '20 of 21 models that finished passed every hidden check. Compare timings and tool calls across 85 attempts.' },
   { slug: 'pi-vs-opencode', title: 'pi vs OpenCode on Inkling and Qwen4', sub: 'Explore all 56 local trials. Inkling finished sooner with pi, while Qwen4 was faster and more accurate with OpenCode.' },
   { slug: 'mistral-5', title: 'Mistral 5 on a 64 GB Mac', sub: 'Explore Nano’s apps and compare its 14 coding attempts with Inkling and Qwen4. See where Flash stalled.' },
   { slug: 'omlx-0-8-7', title: 'Qwen4 and Inkling on oMLX 0.8.7', sub: '28 coding trials, 20 decode measurements and two new Three.js horses. Inkling passed all 84 hidden checks.' },

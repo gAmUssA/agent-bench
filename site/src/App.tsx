@@ -7,7 +7,7 @@ import { bySlug } from './lib/content'
 import { BASE, routeFor } from './lib/routes'
 
 const LOCAL_PAGES = new Set(['local-engines-suite', 'omlx-0-8-7', 'mistral-5', 'pi-vs-opencode'])
-const HOSTED_PAGES = new Set(['hosted-models-radius'])
+const HOSTED_PAGES = new Set(['hosted-models-radius', 'opencode-go'])
 
 export function App() {
   const [path, setPath] = useState(location.pathname)

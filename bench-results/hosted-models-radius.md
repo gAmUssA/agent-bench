@@ -1,5 +1,7 @@
 # Hosted open-weight models on Radius, same coding-agent suite: one run each (2026-12-12)
 
+For the December 22 subscription run, see [OpenCode Go on four coding tasks](opencode-go). It covers 21 complete suites and one extra Ledger attempt.
+
 ## TL;DR
 
 Pi now has a hosted option, Radius, so I pointed my benchmark at it. Seven models ran the suite from the local-models page: four small agent tasks and four build-from-scratch contests, once each, through the same agent (pi). Six of the seven finished every contest. Flint did not build the weather app and hit the 45-minute round limit on the three web contests.
