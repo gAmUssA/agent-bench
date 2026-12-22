@@ -28,8 +28,8 @@ export const HOSTED: Bar[] = [
 ]
 
 export const RECS = [
-  'Inkling 2 Mini is my local default. On oMLX 0.8.7 it passed 84 of 84 hidden checks and finished the four Python tasks in a median of 192 seconds.',
-  'Qwen4 finished Shop in 50 seconds at the median, nine seconds ahead of Inkling. It missed two discount cases in one of five attempts.',
+  'I use Inkling 2 Mini with pi. It passed all 84 hidden checks with both harnesses. The four Python tasks took 3m 44s with pi and 5m 42s with OpenCode at the median.',
+  'For Qwen4, I’d pick OpenCode. It passed 83 of 84 hidden checks and finished in 3m 13s at the median. With pi, it passed 80 and took 4m 06s.',
   'Flint 1.1 on rec decodes about twice as fast as the others and still finished app builds last (weather app 1,840 s against 256 s for Qwen4). Keep it for small bounded fixes.',
   'For a hosted default, use GLM-5.3 Flash on Radius. It passed everything and built four apps in 69 to 233 s each, $0.06 at list price.',
   'For a bigger hosted model, Kimi K3.1 Pro passed everything in one round, 179 to 368 s per contest, about $1 for the four.',
@@ -37,6 +37,7 @@ export const RECS = [
 ]
 
 export const CURRENT = [
+  { slug: 'pi-vs-opencode', title: 'pi vs OpenCode on Inkling and Qwen4', sub: 'Explore all 56 local trials. Inkling finished sooner with pi, while Qwen4 was faster and more accurate with OpenCode.' },
   { slug: 'mistral-5', title: 'Mistral 5 on a 64 GB Mac', sub: 'Explore Nano’s apps and compare its 14 coding attempts with Inkling and Qwen4. See where Flash stalled.' },
   { slug: 'omlx-0-8-7', title: 'Qwen4 and Inkling on oMLX 0.8.7', sub: '28 coding trials, 20 decode measurements and two new Three.js horses. Inkling passed all 84 hidden checks.' },
   { slug: 'local-engines-suite', title: 'Local coding agents, four setups', sub: 'Eight tasks, three runs each: Qwen4, Inkling 2 Mini and Flint 1.1 on oMLX, MTPLX and rec, with screenshots.' },

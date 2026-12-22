@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pi and OpenCode on Inkling and Qwen4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:40px 6vw 64px;max-width:1160px;background:#fbfbf8;color:#152535;font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{line-height:1.12;letter-spacing:-.03em}
+h1{font-size:clamp(32px,5vw,59px);margin:.35em 0}
+h2{margin:2em 0 .4em;font-size:26px}
+h3{margin:1.6em 0 .5em}
+small,.sub{color:#4d5e66;font-size:14px}
+.kicker{font-size:13px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:#00645c}
+p{max-width:76ch;margin:.6em 0}
+a{color:#005b9c}
+.lede{font-size:20px;line-height:1.45;margin:1em 0 1.3em}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}
+td,th{padding:10px 12px;border-bottom:1px solid #d9dede}td:first-child,th:first-child{text-align:left;padding-left:0}
+th{color:#455661;font-size:13px}
+.miss{color:#a53614;font-weight:650}
+.label{font-weight:600}
+.pi{color:#00675e;--tone:#007e71}
+.oc{color:#854016;--tone:#b65a23}
+.grid{display:grid;gap:20px 48px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.bar{display:grid;align-items:center;grid-template-columns:84px 1fr 48px;gap:8px;font-size:14px}
+.bar b{text-align:right}.bar i{height:10px;display:block;background:var(--tone)}
+.pair{margin-top:16px;border-top:1px solid #d9dede;padding-top:10px}
+.pair>strong{display:block;margin-bottom:5px}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin:18px 0}
+select{font:inherit;border:1px solid #9da7a8;background:white;color:#152535;padding:5px 8px;border-radius:5px}
+#body tr:hover{background:#eff2ed}
+footer{margin-top:32px;padding-top:16px;border-top:1px solid #d9dede}
+@media(max-width:600px){body{padding:24px 18px}.lede{font-size:18px}td,th{padding:8px}table{font-size:14px}}
+@media print{body{padding:0;background:white;font-size:12px}form{display:none}h2,h3{break-after:avoid}.pair, tr{break-inside:avoid}.bar i{print-color-adjust:exact}}
+</style>
+<main>
+<p id="status" role="status">Loading 56 trials…</p>
+<div class="kicker"><a href="../../bench-results/pi-vs-opencode/">Agent Bench</a> &nbsp; / &nbsp; Local coding &nbsp; / &nbsp; 21 December 2026</div>
+<h1>pi and OpenCode on the same Mac</h1>
+<div class="sub">Mac Studio M5 Max · 64 GiB · oMLX 0.8.7 · Rex · <a href="https://github.com/earendil-works/pi/releases/tag/v1.11.0">pi 1.11.0</a> · <a href="https://github.com/anomalyco/opencode/releases/tag/v2.6.6">OpenCode 2.6.6</a></div>
+<p class="lede">Keep Inkling with pi for everyday coding. It passed every hidden check and finished 1m 58s sooner than Inkling with OpenCode at the median. For Qwen4, OpenCode was 53s faster and passed three more hidden checks.</p>
+<div class="scroll"><table><thead><tr><th>Model and harness</th><th>Solved</th><th>Hidden</th><th>Suite median</th><th>Three runs (s)</th><th>Faster pairs</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="sub">Each suite includes Ledger, Shop, Planner and Monorepo. Two extra Shop attempts count only toward per-task medians, totals and paired comparisons. Times include unsuccessful attempts. Each pair uses the same model, task and repetition.</p>
+<h2>Where the time went</h2>
+<p class="sub">Median seconds by task. Shorter bars mean faster completion. Both models use the same scale.</p>
+<div class="grid"></div>
+<h2>How the agents used their tools</h2>
+<p><strong>Inkling had a costly recovery.</strong> In its first OpenCode Planner attempt, one response used the full 16,384 tokens, including 16,381 reasoning tokens. OpenCode continued automatically and passed in 372 seconds. The next two attempts took 132 and 136 seconds. Pi took 99, 107 and 140 seconds. The median keeps that first long run from deciding the comparison.</p>
+<p><strong>Qwen4 used more tools and generated less text with OpenCode.</strong> Across 14 trials it generated 71,626 main output tokens with OpenCode and 92,208 with pi. The difference came from reasoning tokens, which fell from 64,338 to 43,371. OpenCode took 53 fewer seconds at the suite median.</p>
+<p><strong>Check discount rules with mixed-case IDs.</strong> Qwen4 passed all hidden Shop checks twice in five attempts with pi and four times with OpenCode. Every miss involved casing. Both first attempts charged 900 cents for a 450-cent cart. In the second attempt, the pi solution normalized catalog lookups but missed two discounts. The OpenCode solution normalized the IDs in both the cart and the rules.</p>
+<p><strong>Inkling relied on shell commands.</strong> OpenCode offered twelve tools and Inkling chose the shell for all 128 calls. With pi it made 96 calls, including 87 shell commands. Qwen4 used OpenCode’s read and edit tools 137 times and its shell 54 times. A shell command can read or change many files at once.</p>
+<div class="scroll"><table><thead><tr><th>Model and harness</th><th>First input</th><th>Turns</th><th>Tools</th><th>Output</th><th>Reasoning</th><th>Extra output</th></tr></thead><tbody id="tokens"></tbody></table></div>
+<p class="sub">First input is the median opening request size in tokens. Other columns are totals. Output includes reasoning on the main coding requests. Extra output counts separate requests without tools. The clock includes both. Tool calls can bundle multiple operations.</p>
+<h2 id="attempts">Inspect each attempt</h2>
+<form id="filters">
+<select aria-label="Model" id="model"><option value="">Both models</option><option value="ink">Inkling</option><option value="qwen">Qwen4</option></select>
+<select aria-label="Harness" id="harness"><option value="">Both harnesses</option><option value="pi">pi</option><option value="opencode">OpenCode</option></select>
+<select aria-label="Task" id="task"><option value="">Every task</option><option>Ledger</option><option>Shop</option><option>Planner</option><option>Monorepo</option></select>
+<label><input type="checkbox" id="misses"> Misses only</label>
+<output id="count" aria-live="polite"></output></form>
+<div class="scroll"><table><thead><tr><th>Model and harness</th><th>Task</th><th>Run</th><th>Time (s)</th><th>Hidden</th><th>Tools</th><th>Output</th><th>Reasoning</th></tr></thead><tbody id="body"></tbody></table></div>
+<p><a href="trials.csv" download>Download trial data</a> · <a href="verified.csv" download>View hidden test failures and sandbox warnings</a></p>
+<h2>How to read this comparison</h2>
+<p>Rex ran one trial at a time in fresh workspaces. Both CLIs used the same local oMLX server with prefix caching. Each model and harness had an untimed warmup before each round. The first harness alternated by task and round. The scorer used a 20-minute timeout and recorded whole seconds from CLI launch through exit, excluding grading, warmup and model changes.</p>
+<p>The builds were Inkling-2-Mini-oQ4e-mtp and Qwen4-35B-A3B-oQ4e-mtp. Both harnesses had a 16,384-token response limit for Inkling and 32,768 for Qwen4. The context limits were 262,144 and 65,536 respectively. Pi sent medium reasoning effort. OpenCode omitted the effort setting. Neither set an explicit temperature. A local relay recorded oMLX usage and request settings without changing the payload.</p>
+<p>Both CLIs ran with an isolated home, no personal plugins or external MCP servers, and network access restricted to loopback. OpenCode ran a private server per trial. Both had a writable temporary directory. On the first Inkling Monorepo attempt, OpenCode tried the system /tmp directory and recovered after the sandbox denied it. The measured time includes that detour.</p>
+<p>All 56 attempts finished. Each pairing passed 109/109 visible checks. The original tests remained intact. I replayed every saved solution with fresh copies of the visible and hidden tests and reproduced every score. The oMLX usage records matched each CLI’s main output totals, including reasoning. Tool error flags differ between harnesses, so the independent tests decide correctness. System swap-outs did not increase.</p>
+<p>Three repetitions per task and five for Shop make this a guide to local use. Repeated checks are correlated. Prompts, tools, retries and request settings varied together, so these results cannot isolate any single feature.</p>
+<footer><a href="https://github.com/gAmUssA/agent-bench/tree/199a9b7ef487ff76898e217c1835ecfc51019e31/agent-bench/tasks">Task fixtures and grading tests</a> · <a href="https://gamov.io/agent-bench/bench-results/omlx-0-8-7/">Earlier pi 1.10.0 benchmark</a></footer>
+</main>
+<script type="module" src="report.js"></script>
+</html>

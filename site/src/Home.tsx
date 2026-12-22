@@ -15,8 +15,8 @@ function Hero() {
       <div className="wrap hero-inner">
         <h1>Coding agents, graded on real tasks</h1>
         <p className="lead">
-          Local and hosted models get the same coding jobs through one agent (pi), and the result is graded by running it. Small Python fixes are judged by hidden tests the model never sees.
-          The weather app, Flappy Bird and Benford's law pages are built from nothing and checked by a bot. A pass means the code worked.
+          Local and hosted models fix Python packages and build apps from scratch. Hidden tests check the fixes. A bot checks the apps.
+          The latest local comparison runs Inkling and Qwen4 through both pi and OpenCode.
         </p>
         <div className="btn-row">
           <GlassButton size="lg" asChild>
@@ -157,7 +157,7 @@ function Machine() {
     ['Chip', 'Apple M5 Max · 18 CPU cores (6 Super + 12 Performance) · 40 GPU cores'],
     ['Memory', '64 GB unified'],
     ['OS', 'macOS 27.0.1'],
-    ['Harness', 'pi 1.10.0'],
+    ['Harness', 'pi 1.11.0 and OpenCode 2.6.6 for the head-to-head comparison. Earlier reports list their own versions.'],
     ['Memory pressure', 'The December 21 oMLX coding and decode runs recorded zero new swap-outs. Mistral 5 ran separately in llama.cpp. The December 12 suite used a different swap check.'],
   ]
   return (
