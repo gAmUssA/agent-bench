@@ -26,3 +26,20 @@ it('publishes the Mistral screenshots and playable demos at the site base', () =
     expect(statSync(file).isFile(), file).toBe(true)
   }
 })
+
+it('links the harness report, screenshots and data under the site base', () => {
+  const page = bySlug.get('pi-vs-opencode')
+  if (!page) throw new Error('Missing harness comparison')
+  const markup = renderToStaticMarkup(<ResultPage page={page} />)
+  const report = 'reports/pi-vs-opencode/'
+  for (const file of ['', 'trials.csv', 'verified.csv']) {
+    expect(markup).toContain(`href="${BASE}${report}${file}"`)
+    expect(statSync(resolve('public', report, file || 'index.html')).isFile()).toBe(true)
+  }
+  for (const name of ['rex', 'report', 'shop']) {
+    const file = `bench-results/images/pi-vs-opencode/${name}.png`
+    expect(markup).toContain(`src="${BASE}${file}"`)
+    expect(markup).toContain(`href="${BASE}${file}"`)
+    expect(statSync(resolve('..', file)).isFile()).toBe(true)
+  }
+})

@@ -2,6 +2,8 @@
 
 21 December 2026 · Mac Studio M5 Max · 64 GiB · pi 1.10.0
 
+**Follow-up** · [pi 1.11.0 vs OpenCode 2.6.6](pi-vs-opencode) runs both models through both harnesses. The measurements below use pi 1.10.0.
+
 **I’d use Inkling 2 Mini for everyday coding.** It passed every hidden check and had the lower median time on three of four tasks. Qwen4 finished Shop nine seconds sooner at the median, with a missed discount in one of the five attempts. On the separate Three.js horse prompt, Qwen4 finished first. See both horses below.
 
 The models worked on the same four Python packages through pi. Ledger covers a small bug fix, Shop adds discounts, Planner schedules jobs with dependencies, and Monorepo hides a small fix among similar modules. The [task fixtures and hidden tests](https://github.com/gAmUssA/agent-bench/tree/7cc163373d4ff283ebd93e45a53689b9c39710f8/agent-bench/tasks) are public. The models see only the regular tests.

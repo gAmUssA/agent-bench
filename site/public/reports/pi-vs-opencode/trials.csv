@@ -1,0 +1,57 @@
+model,harness,task,rep,seconds,visible,visible_total,hidden,hidden_total,edited_tests,status,finish,passed,turns,tools,reported_failed,malformed,tests_invoked,first_prompt,prompt_tokens,cache_hits,fresh_prompt,output,event_output,reasoning,first_tools,aux_requests,aux_finished,aux_output,first_model_latency_s,model_seconds,loads,tool_mix
+qwen,pi,ledger,1,34,8,8,5,5,no,done,stop,True,8,11,0,0,3,1629,37680,29946,7734,3221,3221,1983,4,0,0,0,0.49,33.69,0,bash=5 edit=2 read=4
+qwen,opencode,ledger,1,33,8,8,5,5,no,done,stop,True,8,10,0,0,2,5341,72954,61563,11391,2737,2737,1237,12,1,1,41,2.34,31.92,0,edit=3 read=4 shell=3
+qwen,opencode,shop,1,52,8,8,5,6,no,done,stop,False,13,16,0,0,2,5375,146011,131572,14439,4421,4421,2627,12,1,1,79,2.4,50.22,0,edit=7 read=6 shell=3
+qwen,pi,shop,1,73,8,8,5,6,no,done,stop,False,10,16,0,0,3,1666,87832,74944,12888,7165,7165,5221,4,0,0,0,0.21,71.96,0,bash=7 edit=4 read=5
+qwen,pi,planner,1,81,8,8,7,7,no,done,stop,True,12,14,2,0,3,1665,98663,88800,9863,8006,8006,5024,4,0,0,0,0.19,80.68,0,bash=5 edit=4 read=5
+qwen,opencode,planner,1,67,8,8,7,7,no,done,stop,True,13,19,1,0,5,5381,153283,141892,11391,6135,6135,2653,12,1,1,51,0.53,64.5,0,edit=8 read=5 shell=6
+qwen,opencode,monorepo,1,30,7,7,6,6,no,done,stop,True,9,14,0,0,3,5353,76129,69530,6599,2626,2626,1521,12,1,1,81,0.52,28.44,0,edit=3 read=6 shell=5
+qwen,pi,monorepo,1,58,7,7,6,6,no,done,stop,True,10,11,0,0,3,1640,58840,50799,8041,5762,5762,3970,4,0,0,0,0.2,57.15,0,bash=8 edit=3
+ink,opencode,ledger,1,36,8,8,5,5,no,done,stop,True,7,6,0,0,2,6115,66408,58276,8132,2863,2863,1569,12,1,1,332,1.47,33.99,0,shell=6
+ink,pi,ledger,1,23,8,8,5,5,no,done,stop,True,7,6,0,0,3,1771,31140,24765,6375,2182,2182,906,4,0,0,0,0.57,22.34,0,bash=5 read=1
+ink,pi,shop,1,55,8,8,6,6,no,done,stop,True,9,8,0,0,3,1812,66374,54273,12101,4960,4960,2671,4,0,0,0,0.69,54.03,0,bash=8
+ink,opencode,shop,1,89,8,8,6,6,no,done,stop,True,10,9,0,0,3,6152,121932,110526,11406,7609,7609,4098,12,1,1,577,1.38,86.03,0,shell=9
+ink,opencode,planner,1,372,8,8,7,7,no,done,stop,True,16,14,0,0,3,6156,298898,285859,13039,33821,33821,29546,12,1,1,247,1.61,367.69,0,shell=14
+ink,pi,planner,1,99,8,8,7,7,no,done,stop,True,5,4,0,0,2,1812,35081,29064,6017,9167,9167,6181,4,0,0,0,0.22,99.02,0,bash=4
+ink,pi,monorepo,1,47,7,7,6,6,no,done,stop,True,7,6,0,0,3,1781,39091,30916,8175,3914,3914,2749,4,0,0,0,0.22,45.89,0,bash=6
+ink,opencode,monorepo,1,57,7,7,6,6,no,done,stop,True,15,14,0,0,3,6123,174376,164062,10314,4612,4612,2543,12,1,1,138,0.58,53.45,0,shell=14
+ink,pi,ledger,2,18,8,8,5,5,no,done,stop,True,5,4,0,0,3,1770,20956,16112,4844,1579,1579,539,4,0,0,0,0.21,16.94,0,bash=4
+ink,opencode,ledger,2,31,8,8,5,5,no,done,stop,True,7,6,0,0,2,6113,64769,59343,5426,2479,2479,1159,12,1,1,183,0.39,28.75,0,shell=6
+ink,opencode,shop,2,122,8,8,6,6,no,done,stop,True,9,8,0,0,2,6154,123693,113463,10230,10270,10270,7324,12,1,1,241,0.46,119.07,0,shell=8
+ink,pi,shop,2,56,8,8,6,6,no,done,stop,True,7,6,0,0,3,1811,44110,35730,8380,5023,5023,2164,4,0,0,0,0.23,56.11,0,bash=6
+ink,pi,planner,2,107,8,8,7,7,no,done,stop,True,12,15,1,0,5,1812,125518,113319,12199,9829,9829,6070,4,0,0,0,0.22,105.7,0,bash=7 read=5 write=3
+ink,opencode,planner,2,132,8,8,7,7,no,done,stop,True,13,12,0,0,6,6154,218959,207829,11130,12096,12096,7009,12,1,1,234,0.44,128.9,0,shell=12
+ink,opencode,monorepo,2,57,7,7,6,6,no,done,stop,True,10,9,0,0,3,6121,118061,107322,10739,4744,4744,3636,12,1,1,301,0.38,54.14,0,shell=9
+ink,pi,monorepo,2,24,7,7,6,6,no,done,stop,True,6,5,0,0,3,1781,28411,21947,6464,2148,2148,1342,4,0,0,0,0.21,23.71,0,bash=5
+qwen,opencode,ledger,2,51,8,8,5,5,no,done,stop,True,12,14,0,0,4,5347,131625,117985,13640,4494,4494,2998,12,1,1,67,1.85,49.23,0,edit=4 read=5 shell=5
+qwen,pi,ledger,2,25,8,8,5,5,no,done,stop,True,6,9,0,0,2,1629,22772,16651,6121,2345,2345,945,4,0,0,0,0.45,23.99,0,bash=3 edit=2 read=4
+qwen,pi,shop,2,71,8,8,4,6,no,done,stop,False,10,15,0,0,3,1665,68241,60218,8023,7092,7092,5142,4,0,0,0,0.45,70.43,0,bash=5 edit=4 read=6
+qwen,opencode,shop,2,46,8,8,6,6,no,done,stop,True,14,15,1,0,3,5377,139429,131664,7765,4182,4182,2110,12,1,1,75,0.46,44.61,0,edit=8 read=2 shell=5
+qwen,opencode,planner,2,67,8,8,7,7,no,done,stop,True,9,12,0,0,2,5377,107040,96494,10546,6285,6285,3017,12,1,1,37,0.47,65.82,0,edit=4 read=5 shell=2 write=1
+qwen,pi,planner,2,114,8,8,7,7,no,done,stop,True,10,15,0,0,3,1664,95814,84869,10945,11324,11324,8276,4,0,0,0,0.18,112.53,0,bash=7 edit=3 read=5
+qwen,pi,monorepo,2,32,7,7,6,6,no,done,stop,True,7,11,0,0,3,1639,37062,32191,4871,3157,3157,2155,4,0,0,0,0.21,32.24,0,bash=7 edit=3 read=1
+qwen,opencode,monorepo,2,29,7,7,6,6,no,done,stop,True,9,13,0,0,2,5353,74094,67368,6726,2517,2517,1403,12,1,1,92,0.49,27.44,0,edit=3 read=6 shell=4
+qwen,pi,ledger,3,29,8,8,5,5,no,done,stop,True,6,9,0,0,2,1629,24095,19152,4943,2791,2791,1706,4,0,0,0,0.26,28.74,0,bash=3 edit=2 read=4
+qwen,opencode,ledger,3,22,8,8,5,5,no,done,stop,True,7,10,0,0,2,5343,56379,51041,5338,1850,1850,836,12,1,1,40,0.51,20.57,0,edit=3 read=4 shell=3
+qwen,opencode,shop,3,73,8,8,6,6,no,done,stop,True,9,19,0,0,3,5377,108785,97531,11254,6930,6930,5174,12,1,1,45,0.34,71.34,0,edit=9 read=6 shell=4
+qwen,pi,shop,3,94,8,8,6,6,no,done,stop,True,9,15,0,0,2,1664,73424,65238,8186,9385,9385,6849,4,0,0,0,0.18,93.59,0,bash=5 edit=4 read=6
+qwen,pi,planner,3,184,8,8,7,7,no,done,stop,True,11,13,1,0,3,1665,153889,136159,17730,18415,18415,14423,4,0,0,0,0.17,182.89,0,bash=5 edit=3 read=5
+qwen,opencode,planner,3,125,8,8,7,7,no,done,stop,True,15,16,0,0,3,5379,230524,212711,17813,12054,12054,8290,12,1,1,53,0.48,123.4,0,edit=4 read=5 shell=5 write=2
+qwen,opencode,monorepo,3,22,7,7,6,6,no,done,stop,True,6,11,0,0,2,5349,72159,60953,11206,1717,1717,494,12,1,1,83,0.33,20.6,0,edit=3 glob=1 read=5 shell=2
+qwen,pi,monorepo,3,40,7,7,6,6,no,done,stop,True,6,13,0,0,2,1637,31417,27144,4273,3974,3974,2837,4,0,0,0,0.19,39.66,0,bash=4 edit=3 read=6
+qwen,pi,shop,4,49,8,8,5,6,no,done,stop,False,7,10,0,0,2,1666,41626,34663,6963,4789,4789,2854,4,0,0,0,0.18,48.35,0,bash=6 edit=4
+qwen,opencode,shop,4,113,8,8,6,6,no,done,stop,True,13,17,0,0,2,5383,180877,170821,10056,10998,10998,8183,12,1,1,77,0.38,111.96,0,edit=5 read=9 shell=3
+qwen,opencode,shop,5,50,8,8,6,6,no,done,stop,True,8,10,0,0,2,5379,74501,66704,7797,4680,4680,2828,12,1,1,56,0.38,48.45,0,edit=4 read=1 shell=4 write=1
+qwen,pi,shop,5,49,8,8,6,6,no,done,stop,True,9,13,0,0,2,1665,46953,39496,7457,4782,4782,2953,4,0,0,0,0.16,48.25,0,bash=3 edit=4 read=6
+ink,opencode,ledger,3,37,8,8,5,5,no,done,stop,True,8,7,0,0,3,6111,74766,67150,7616,3179,3179,1864,12,1,1,368,0.74,34.59,0,shell=7
+ink,pi,ledger,3,19,8,8,5,5,no,done,stop,True,6,5,0,0,3,1771,24084,19341,4743,1714,1714,857,4,0,0,0,0.19,18.29,0,bash=5
+ink,pi,shop,3,63,8,8,6,6,no,done,stop,True,9,8,0,0,3,1812,66260,56778,9482,5664,5664,3258,4,0,0,0,0.2,61.52,0,bash=8
+ink,opencode,shop,3,85,8,8,6,6,no,done,stop,True,6,5,0,0,3,6154,66815,59848,6967,7539,7539,4706,12,1,1,202,0.62,83.15,0,shell=5
+ink,opencode,planner,3,136,8,8,7,7,no,done,stop,True,11,10,0,0,4,6154,154040,143808,10232,12111,12111,7413,12,1,1,259,0.54,132.72,0,shell=10
+ink,pi,planner,3,140,8,8,7,7,no,done,stop,True,9,8,0,0,4,1813,84425,74905,9520,13543,13543,10213,4,0,0,0,0.2,139.76,0,bash=8
+ink,pi,monorepo,3,23,7,7,6,6,no,done,stop,True,9,8,0,0,4,1781,43126,37676,5450,2109,2109,802,4,0,0,0,0.2,22.61,0,bash=8
+ink,opencode,monorepo,3,53,7,7,6,6,no,done,stop,True,10,9,0,0,4,6127,130213,118844,11369,4314,4314,2850,12,1,1,112,0.54,50.12,0,shell=9
+ink,opencode,shop,4,97,8,8,6,6,no,done,stop,True,8,7,0,0,4,6154,103171,93185,9986,8423,8423,5168,12,1,1,183,0.42,94.47,0,shell=7
+ink,pi,shop,4,56,8,8,6,6,no,done,stop,True,5,4,0,0,2,1812,26455,19347,7108,5264,5264,2531,4,0,0,0,0.21,55.0,0,bash=4
+ink,pi,shop,5,68,8,8,6,6,no,done,stop,True,10,9,0,0,3,1812,82297,72431,9866,6203,6203,3769,4,0,0,0,0.22,66.76,0,bash=9
+ink,opencode,shop,5,96,8,8,6,6,no,done,stop,True,13,12,0,0,3,6154,186530,174724,11806,8097,8097,5073,12,1,1,266,0.47,91.94,0,shell=12
