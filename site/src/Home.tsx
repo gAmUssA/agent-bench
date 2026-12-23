@@ -14,9 +14,12 @@ function Hero() {
       <div className="blob b2" aria-hidden="true" />
       <div className="wrap hero-inner">
         <h1>Coding agents, graded on real tasks</h1>
+        <h2>TLDR · Local coding quality</h2>
         <p className="lead">
-          Local and hosted models fix Python packages and build apps from scratch. Hidden tests check the fixes. A bot checks the apps.
-          The latest local comparison runs Inkling and Qwen4 through both pi and OpenCode.
+          I’d run <strong><Link href={hrefFor('pi-vs-opencode')}>Inkling 2 Mini with pi</Link> on oMLX</strong>.
+          It passed all 84 hidden checks across 14 Python coding trials.{' '}
+          <Link href={hrefFor('mistral-5')}>Mistral 5 Nano</Link> matched that score, but Inkling
+          finished the four tasks 1m 57s sooner at the median.
         </p>
         <div className="btn-row">
           <GlassButton size="lg" asChild>
