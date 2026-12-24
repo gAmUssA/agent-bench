@@ -16,10 +16,10 @@ function Hero() {
         <h1>Coding agents, graded on real tasks</h1>
         <h2>TLDR · Local coding quality</h2>
         <p className="lead">
-          I’d run <strong><Link href={hrefFor('pi-vs-opencode')}>Inkling 2 Mini with pi</Link> on oMLX</strong>.
-          It passed all 84 hidden checks across 14 Python coding trials.{' '}
-          <Link href={hrefFor('mistral-5')}>Mistral 5 Nano</Link> matched that score, but Inkling
-          finished the four tasks 1m 57s sooner at the median.
+          I’d run <strong><Link href={hrefFor('omlx-0-8-9')}>Inkling 2 Mini with DSpark</Link> on oMLX 0.8.9</strong>.
+          With pi it passed all 84 hidden checks across 14 Python coding trials.
+          On <Link href={hrefFor('agentic-hard')}>three harder tasks</Link> it solved 8 of 9 trials
+          and passed 71/72 hidden checks. It missed one Kafka offset.
         </p>
         <div className="btn-row">
           <GlassButton size="lg" asChild>
@@ -161,7 +161,7 @@ function Machine() {
     ['Memory', '64 GB unified'],
     ['OS', 'macOS 27.0.1'],
     ['Harness', 'pi 1.11.0 and OpenCode 2.6.6 for the head-to-head comparison. Earlier reports list their own versions.'],
-    ['Memory pressure', 'The December 21 oMLX coding and decode runs recorded zero new swap-outs. Mistral 5 ran separately in llama.cpp. The December 12 suite used a different swap check.'],
+    ['Memory pressure', 'On oMLX 0.8.9, the Mac recorded zero swap-outs during the Inkling DSpark comparison and 17,304 MiB during Qwen4 with DFlash2. These counts include background apps.'],
   ]
   return (
     <section className="wrap"><div className="panel">
@@ -226,6 +226,11 @@ export function Home() {
       <section className="wrap" id="recommendations"><div className="panel">
         <h2>What to run</h2>
         <ul className="recs">{RECS.map((r) => <li key={r}>{r}</li>)}</ul>
+        <p className="note">
+          In the earlier <Link href={hrefFor('pi-vs-opencode')}>harness comparison</Link>, Inkling scored 84/84 with both pi and OpenCode.
+          In a separate run, <Link href={hrefFor('mistral-5')}>Mistral 5 Nano</Link> matched that score, but Inkling
+          finished the four tasks 1m 57s sooner at the median.
+        </p>
       </div>
       </section>
       <Chart />

@@ -1,0 +1,10 @@
+rep,harness,task,model,visible,total_visible,hidden,total_hidden,edits,seconds,turns,tools,tool_errors,malformed,status
+1,pi,incident,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,6,6,no,53,14,13,1,0,done
+1,pi,booking,omlx/Inkling-2-Mini-oQ4e-mtp,5,5,9,9,no,40,6,5,0,0,done
+1,pi,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,9,9,no,194,18,18,4,0,done
+2,pi,incident,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,6,6,no,56,10,9,1,0,done
+2,pi,booking,omlx/Inkling-2-Mini-oQ4e-mtp,5,5,9,9,no,98,12,11,1,0,done
+2,pi,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,9,9,no,146,13,16,1,0,done
+3,pi,incident,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,6,6,no,64,17,17,2,0,done
+3,pi,booking,omlx/Inkling-2-Mini-oQ4e-mtp,5,5,9,9,no,70,9,8,0,0,done
+3,pi,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,8,9,no,206,14,14,2,0,done

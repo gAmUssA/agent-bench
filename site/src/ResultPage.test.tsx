@@ -59,3 +59,27 @@ it('links the Go report and public measurements from the hosted results', () => 
   expect(markup).toContain(`src="${BASE}${image}"`)
   expect(statSync(resolve('..', image)).isFile()).toBe(true)
 })
+
+it('links the December trial downloads and Settings Lab reference captures', () => {
+  for (const [slug, files] of Object.entries({
+    'omlx-0-8-9': ['inkling.csv', 'qwen4.csv', 'qwen4-timings.csv'],
+    'agentic-hard': ['trials.csv'],
+  })) {
+    const page = bySlug.get(slug)
+    if (!page) throw new Error('Missing report ' + slug)
+    const markup = renderToStaticMarkup(<ResultPage page={page} />)
+    for (const file of files) {
+      const path = `reports/${slug}/${file}`
+      expect(markup).toContain(`href="${BASE}${path}"`)
+      expect(statSync(resolve('public', path)).isFile()).toBe(true)
+    }
+    if (slug === 'agentic-hard') {
+      expect(markup).toContain('No model submissions have been scored yet.')
+      for (const name of ['compact', 'dark', 'sound', 'gate']) {
+        const path = `bench-results/images/settings-lab/${name}.png`
+        expect(markup).toContain(`href="${BASE}${path}"`)
+        expect(statSync(resolve('..', path)).isFile()).toBe(true)
+      }
+    }
+  }
+})

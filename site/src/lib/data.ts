@@ -28,8 +28,8 @@ export const HOSTED: Bar[] = [
 ]
 
 export const RECS = [
-  'I use Inkling 2 Mini with pi. It passed all 84 hidden checks with both harnesses. The four Python tasks took 3m 44s with pi and 5m 42s with OpenCode at the median.',
-  'For Qwen4, I’d pick OpenCode. It passed 83 of 84 hidden checks and finished in 3m 13s at the median. With pi, it passed 80 and took 4m 06s.',
+  'Keep the bundled DSpark draft for Inkling 2 Mini. With pi, the four Python tasks took 3m 25s at the median. DFlash2 took 3m 28s and adding LoopCD to DSpark took 3m 59s. All three scored 84/84.',
+  'For Qwen4 with pi, enable DFlash2. The median fell from 6m 03s to 3m 27s. Both setups scored 83/84, missing one discount rule for lowercase SKUs.',
   'Flint 1.1 on rec decodes about twice as fast as the others and still finished app builds last (weather app 1,840 s against 256 s for Qwen4). Keep it for small bounded fixes.',
   'For a hosted default, use GLM-5.3 Flash on Radius. It passed everything and built four apps in 69 to 233 s each, $0.06 at list price.',
   'For a bigger hosted model, Kimi K3.1 Pro passed everything in one round, 179 to 368 s per contest, about $1 for the four.',
@@ -37,6 +37,8 @@ export const RECS = [
 ]
 
 export const CURRENT = [
+  { slug: 'agentic-hard', title: 'Production Incident, Double Booking and Kafka Consumer', sub: 'Inkling solved 8 of 9 trials. See the Kafka offset it missed and preview the SwiftUI Settings Lab reference app.' },
+  { slug: 'omlx-0-8-9', title: 'Inkling and Qwen4 on oMLX 0.8.9', sub: 'Compare 70 coding trials. DFlash2 cut Qwen4’s median time by 43%. Inkling finished within three seconds of its DSpark baseline.' },
   { slug: 'opencode-go', title: 'OpenCode Go on four coding tasks', sub: '20 of 21 models that finished passed every hidden check. Compare timings and tool calls across 85 attempts.' },
   { slug: 'pi-vs-opencode', title: 'pi vs OpenCode on Inkling and Qwen4', sub: 'Explore all 56 local trials. Inkling finished sooner with pi, while Qwen4 was faster and more accurate with OpenCode.' },
   { slug: 'mistral-5', title: 'Mistral 5 on a 64 GB Mac', sub: 'Explore Nano’s apps and compare its 14 coding attempts with Inkling and Qwen4. See where Flash stalled.' },
@@ -70,5 +72,5 @@ export const MACHINES = [
   { chip: 'M2 Pro', mem: '32 GB', when: 'Aug 2026' },
   { chip: 'M3 Pro', mem: '36 GB', when: 'Aug 2026' },
   { chip: 'M5 Max', mem: '36 GB', when: 'Aug 2026' },
-  { chip: 'M5 Max', mem: '64 GB', when: 'Oct and Nov 2026' },
+  { chip: 'M5 Max', mem: '64 GB', when: 'Oct to Dec 2026' },
 ]
