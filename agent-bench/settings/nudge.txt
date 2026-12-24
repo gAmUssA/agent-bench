@@ -1,0 +1,5 @@
+The macOS window check reported this failure:
+{{FAILURE}}
+
+Repair the SwiftUI app in this directory. Preserve working behavior. Rebuild
+and launch it. Keep all settings simulated. Do not change the Mac or the tests.

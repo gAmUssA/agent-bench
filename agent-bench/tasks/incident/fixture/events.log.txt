@@ -1,0 +1,22 @@
+08:51:00 deploy      config=current
+08:54:10 monitor     WARN replica lag=390ms
+08:54:11 order       tenant=cedar order=K-92 revision=1 type=confirmed
+08:54:12 worker      order=K-92 trace=t12 attempt=1
+08:54:12 provider    trace=t12 accepted receipt=m680
+08:54:12 worker      trace=t12 done receipt=m680
+08:54:13 worker      order=P-14 trace=t13 attempt=1
+08:54:13 transport   WARN trace=t13 connect timeout
+08:54:14 order       tenant=cedar order=K-93 revision=1 type=confirmed
+08:54:14 worker      order=K-93 trace=t14 attempt=1
+08:54:14 provider    trace=t14 accepted receipt=m681
+08:54:15 worker      order=P-14 trace=t15 attempt=2
+08:54:15 provider    trace=t15 accepted receipt=m682
+08:54:15 worker      trace=t15 done receipt=m682
+08:54:16 transport   WARN trace=t14 read timeout
+08:54:16 worker      order=K-93 trace=t16 attempt=2
+08:54:16 provider    trace=t16 accepted receipt=m683
+08:54:17 worker      trace=t16 done receipt=m683
+08:54:17 order       tenant=birch order=K-93 revision=1 type=confirmed
+08:54:18 worker      order=K-93 trace=t17 attempt=1
+08:54:18 provider    trace=t17 accepted receipt=m684
+08:54:18 worker      trace=t17 done receipt=m684

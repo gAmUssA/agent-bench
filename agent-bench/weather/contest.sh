@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the weather contest for each named setup, one after another, with every other model server stopped.
 #
-#   [TASK=weather|flappy|benford|benford-rust] contest.sh <setup>...        setups: flint, mtplx, inferd, qwen4-3bit, qwen4-4bit and qwen4-oq4e (oMLX), qwen4-ollama, flint11-rec, flint11-splash, inkling-ollama, inkling-oq4e, sonnet (Claude Code), ember and deepseek (Fireworks API, in pi), radius-<model> (pi's Radius gateway; radius-flint is recursive/flint); the API ones need no local server; TASK picks the task directory (default weather)
+#   [TASK=weather|flappy|benford|benford-rust|horse|settings] contest.sh <setup>...        setups: flint, mtplx, inferd, qwen4-3bit, qwen4-4bit and qwen4-oq4e (oMLX), qwen4-ollama, flint11-rec, flint11-splash, inkling-ollama, inkling-oq4e, sonnet (Claude Code), ember and deepseek (Fireworks API, in pi), radius-<model> (pi's Radius gateway; radius-flint is recursive/flint); the API ones need no local server; TASK picks the task directory (default weather)
 #
 # For each setup: stop all servers, start its server, run run.sh in its own Rex session (weather-<setup>),
 # render the session's screen to a PNG every INTERVAL seconds (default 60), and stop the server when run.sh finishes.
@@ -11,7 +11,7 @@ set -uo pipefail
 
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 task=${TASK:-weather}
-task_dir=$(cd -- "$here/../$task" && pwd -P) || { echo "unknown TASK '$task'; use weather, flappy, benford or benford-rust" >&2; exit 1; }
+task_dir=$(cd -- "$here/../$task" && pwd -P) || { echo "unknown TASK '$task'; use weather, flappy, benford, benford-rust, horse or settings" >&2; exit 1; }
 export INFERD_HOME=${INFERD_HOME:-$HOME/.cache/agent-bench/inferd/inferd-0.5.5}
 export WEATHER_ROOT=${WEATHER_ROOT:-$HOME/.cache/agent-bench/$task}
 interval=${INTERVAL:-60}

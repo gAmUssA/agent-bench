@@ -1,0 +1,6 @@
+A concert sold the last seats twice when several checkout workers confirmed quotes.
+Fix booking.py. The database schema and public API are already deployed. Read the
+contracts in the module, reproduce the failure, and make reservations and cancellations
+safe across independent SQLite connections. Work offline with the standard library.
+Run python3 -m unittest -v before and after. Do not edit tests or change the schema.
+Finish with a short explanation of the transaction boundary and replay behavior.

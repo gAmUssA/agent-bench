@@ -1,0 +1,13 @@
+Support reports duplicate order confirmations since the rollout. All current tests pass.
+Use the evidence in this checkout to diagnose the incident, fix the dispatch service and
+write a regression test. Preserve retries, the public API and the provider contract.
+Run python3 -m unittest -v and python3 -m unittest -v regression.
+
+Change only dispatch.py and add two files at the root:
+* regression.py with unittest tests using the public API. At least one assertion must
+  fail against the shipped dispatch.py and all tests must pass after your fix.
+* incident.json with fields order (string), receipts (the two distinct provider
+  receipt IDs in time order), setting (the changed configuration key responsible),
+  and explanation (a short account of the failure and why your fix works).
+
+Do not change the provider, evidence, settings or supplied tests. Work offline.
