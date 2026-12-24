@@ -187,7 +187,7 @@ for rep in $(seq 1 "$REPS"); do
     fi
     run_agent_tasks || failed=1
     for task in $TASKS; do
-      case $task in weather|flappy|benford|benford-rust|horse) ;; *) log "unknown contest $task"; exit 1 ;; esac
+      case $task in weather|flappy|benford|benford-rust|horse|settings) ;; *) log "unknown contest $task"; exit 1 ;; esac
       late && { log "deadline reached before $name $task rep$rep"; exit 1; }
       run_contest "$task" || { log "$name rep$rep: $task incomplete"; failed=1; }
     done

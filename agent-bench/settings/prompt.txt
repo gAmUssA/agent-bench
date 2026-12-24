@@ -1,0 +1,30 @@
+Build a native SwiftUI replica of the macOS 26 or 27 System Settings interface.
+Use a Swift package targeting macOS 26, with a single executable named SettingsLab.
+Run swift build -c release, launch the app, and check the window yourself.
+
+This is a simulation. Use fictional account and device data. Work offline, keep
+preferences in memory and never read or change actual settings. Do not request
+permissions, launch System Settings, use screenshots as UI, or use a web view.
+
+Show one resizable two-column window on launch, with a searchable sidebar,
+profile, colorful SF Symbol icons, selected row and working back/forward controls.
+Start on Appearance. Match the native toolbar, grouped controls, spacing and
+typography. Keep the sidebar legible at 800 by 620 points. Include at least
+Wi-Fi, Bluetooth, Network, General, Appearance, Displays, Sound and Notifications.
+Every pane needs real content and interactive controls. Support light and dark mode.
+Switching panes must preserve changes. Searching "volume" should find Sound and
+hide unrelated results. Clearing the search restores the sidebar.
+
+Use these SwiftUI accessibilityIdentifier values on the actual controls so a
+macOS Accessibility client can operate them:
+- search on the sidebar text field
+- nav.wifi, nav.bluetooth, nav.network, nav.general, nav.appearance, nav.displays,
+  nav.sound and nav.notifications on the corresponding buttons (support AXPress)
+- theme.light, theme.dark and theme.auto on the three appearance preview buttons.
+  Light and Dark change the app's appearance. Auto follows the system.
+- toggle.wifi and toggle.bluetooth on independent, initially enabled switches
+- volume on the Sound output slider
+
+Include a functional accent color chooser and sidebar size control. The app
+must work when launched as a terminal executable. Stop after testing and leave
+the project here.

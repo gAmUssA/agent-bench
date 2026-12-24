@@ -58,6 +58,9 @@ SH
   [[ ! -e $BENCH_ROOT/suite/done/qwen4-oq4e-rep1-weather ]]
   bash suite.sh 1
   [[ -s $BENCH_ROOT/suite/done/qwen4-oq4e-rep1-weather ]]
+  TASKS=settings bash suite.sh 1
+  [[ -s $BENCH_ROOT/suite/done/qwen4-oq4e-rep1-settings ]]
+  [[ -s $BENCH_ROOT/settings/qwen4-oq4e-s1/out/result.json ]]
   cat >bin/uv <<'SH'
 #!/bin/bash
 [[ "$*" == *"--omlx --cache-off"* && "$*" != *"$OMLX_API_KEY"* ]] || exit 1
