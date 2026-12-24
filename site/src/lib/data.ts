@@ -28,6 +28,7 @@ export const HOSTED: Bar[] = [
 ]
 
 export const RECS = [
+  'For local Inkling in OpenCode, try medium reasoning effort on Kafka Consumer. All three retests passed. Low was faster and missed a stale callback once. The other six tasks ran at default effort.',
   'Keep the bundled DSpark draft for Inkling 2 Mini. With pi, the four Python tasks took 3m 25s at the median. DFlash2 took 3m 28s and adding LoopCD to DSpark took 3m 59s. All three scored 84/84.',
   'For Qwen4 with pi, enable DFlash2. The median fell from 6m 03s to 3m 27s. Both setups scored 83/84, missing one discount rule for lowercase SKUs.',
   'Flint 1.1 on rec decodes about twice as fast as the others and still finished app builds last (weather app 1,840 s against 256 s for Qwen4). Keep it for small bounded fixes.',
@@ -37,7 +38,8 @@ export const RECS = [
 ]
 
 export const CURRENT = [
-  { slug: 'agentic-hard', title: 'Production Incident, Double Booking and Kafka Consumer', sub: 'Inkling solved 8 of 9 trials. See the Kafka offset it missed and preview the SwiftUI Settings Lab reference app.' },
+  { slug: 'inkling-opencode', title: 'Inkling with OpenCode on oMLX', sub: 'Compare 23 trials with pi, see how six Kafka retests changed the result and download the medium-effort profile.' },
+  { slug: 'agentic-hard', title: 'Production Incident, Double Booking and Kafka Consumer', sub: 'Inkling with pi solved 8 of 9 trials and passed 71/72 hidden checks. See the Kafka miss and SwiftUI Settings Lab reference app.' },
   { slug: 'omlx-0-8-9', title: 'Inkling and Qwen4 on oMLX 0.8.9', sub: 'Compare 70 coding trials. DFlash2 cut Qwen4’s median time by 43%. Inkling finished within three seconds of its DSpark baseline.' },
   { slug: 'opencode-go', title: 'OpenCode Go on four coding tasks', sub: '20 of 21 models that finished passed every hidden check. Compare timings and tool calls across 85 attempts.' },
   { slug: 'pi-vs-opencode', title: 'pi vs OpenCode on Inkling and Qwen4', sub: 'Explore all 56 local trials. Inkling finished sooner with pi, while Qwen4 was faster and more accurate with OpenCode.' },

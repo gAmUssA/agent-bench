@@ -1,0 +1,25 @@
+{
+  "model": "omlx/Inkling-2-Mini-oQ4e-mtp",
+  "small_model": "omlx/Inkling-2-Mini-oQ4e-mtp",
+  "provider": {
+    "omlx": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "oMLX",
+      "options": {
+        "baseURL": "http://127.0.0.1:18000/v1"
+      },
+      "models": {
+        "Inkling-2-Mini-oQ4e-mtp": {
+          "limit": {
+            "context": 262144,
+            "output": 16384
+          },
+          "tool_call": true,
+          "options": {
+            "reasoning_effort": "medium"
+          }
+        }
+      }
+    }
+  }
+}

@@ -17,9 +17,9 @@ function Hero() {
         <h2>TLDR · Local coding quality</h2>
         <p className="lead">
           I’d run <strong><Link href={hrefFor('omlx-0-8-9')}>Inkling 2 Mini with DSpark</Link> on oMLX 0.8.9</strong>.
-          With pi it passed all 84 hidden checks across 14 Python coding trials.
-          On <Link href={hrefFor('agentic-hard')}>three harder tasks</Link> it solved 8 of 9 trials
-          and passed 71/72 hidden checks. It missed one Kafka offset.
+          With either OpenCode or pi it passed all 84 hidden checks across 14 Python coding trials per harness.
+          For <Link href={hrefFor('inkling-opencode')}>OpenCode on Kafka Consumer</Link>, set reasoning effort to medium.
+          Inkling solved 3/3 attempts there after 0/3 at the default.
         </p>
         <div className="btn-row">
           <GlassButton size="lg" asChild>
@@ -160,7 +160,7 @@ function Machine() {
     ['Chip', 'Apple M5 Max · 18 CPU cores (6 Super + 12 Performance) · 40 GPU cores'],
     ['Memory', '64 GB unified'],
     ['OS', 'macOS 27.0.1'],
-    ['Harness', 'pi 1.11.0 and OpenCode 2.6.6 for the head-to-head comparison. Earlier reports list their own versions.'],
+    ['Harness', 'pi 1.11.0 and OpenCode 2.6.7 on oMLX 0.8.9. The earlier pi versus OpenCode comparison used OpenCode 2.6.6.'],
     ['Memory pressure', 'On oMLX 0.8.9, the Mac recorded zero swap-outs during the Inkling DSpark comparison and 17,304 MiB during Qwen4 with DFlash2. These counts include background apps.'],
   ]
   return (
