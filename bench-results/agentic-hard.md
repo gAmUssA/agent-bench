@@ -24,7 +24,7 @@ The payment balance was correct. The failure in `test_sparse_prefix` concerns th
 - **Production Incident** starts with passing tests. The agent has to trace duplicate confirmations after a timeout, fix the retry behavior and write a regression test that fails on the original code and passes after the fix.
 - **Double Booking** sends six workers after the same seats in SQLite. The checks cover overselling, transaction rollback, retries and cancellation.
 
-All three Inkling configurations passed every hidden check on the [earlier Python suite](omlx-0-8-9). Here I tried only Inkling with bundled DSpark. These results establish a baseline for future comparisons with Qwen4 and other harnesses.
+All three Inkling configurations passed every hidden check on the [earlier Python suite](omlx-0-8-9). Here I tried only Inkling with bundled DSpark. The [OpenCode follow-up](inkling-opencode) compares the same tasks and tests three reasoning settings on Kafka.
 
 ## Run conditions
 

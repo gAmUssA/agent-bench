@@ -1,4 +1,4 @@
-import { statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it } from 'vitest'
@@ -82,4 +82,24 @@ it('links the December trial downloads and Settings Lab reference captures', () 
       }
     }
   }
+})
+
+it('offers an optional local Inkling profile with the measured medium setting', () => {
+  const page = bySlug.get('inkling-opencode')
+  if (!page) throw new Error('Missing Inkling and OpenCode results')
+  const markup = renderToStaticMarkup(<ResultPage page={page} />)
+  const folder = 'reports/inkling-opencode/'
+  for (const name of ['trials.csv', 'inkling.json']) {
+    expect(markup).toContain(`href="${BASE}${folder}${name}"`)
+  }
+  const profile = JSON.parse(readFileSync(resolve('public', folder, 'inkling.json'), 'utf8'))
+  expect(profile.model).toBe('omlx/Inkling-2-Mini-oQ4e-mtp')
+  expect(profile.small_model).toBe(profile.model)
+  expect(Object.keys(profile.provider)).toEqual(['omlx'])
+  expect(profile.provider.omlx.options).toEqual({ baseURL: 'http://127.0.0.1:18000/v1' })
+  expect(profile.provider.omlx.models['Inkling-2-Mini-oQ4e-mtp']).toEqual({
+    limit: { context: 262144, output: 16384 },
+    tool_call: true,
+    options: { reasoning_effort: 'medium' },
+  })
 })

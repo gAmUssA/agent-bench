@@ -1,0 +1,30 @@
+rep,harness,task,model,visible,total_visible,hidden,total_hidden,edits,seconds,turns,tools,tool_errors,malformed,status,effort,truncations,max_reasoning,error,missed
+1,opencode,ledger,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,5,5,no,30,7,6,0,0,done,default,0,1110,,
+1,opencode,shop,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,6,6,no,95,8,7,0,0,done,default,0,3114,,
+1,opencode,planner,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,7,7,no,128,8,7,0,0,done,default,0,6865,,
+1,opencode,monorepo,omlx/Inkling-2-Mini-oQ4e-mtp,7,7,6,6,no,47,12,11,0,0,done,default,0,2344,,
+1,opencode,incident,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,6,6,no,92,13,12,0,0,done,default,0,3686,,
+1,opencode,booking,omlx/Inkling-2-Mini-oQ4e-mtp,5,5,9,9,no,198,14,13,0,0,done,default,0,10973,,
+1,opencode,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,1,4,1,9,no,570,9,6,0,0,exit 1,default,3,16382,output-limit,test_duplicate_business_event test_out_of_order test_retry test_cross_partition_duplicate test_duplicate_delivery_and_failed_gap test_restart_with_uncommitted_success test_revocation_is_local test_same_offsets_different_partitions test_sparse_prefix test_stale_callbacks test_unknown_and_late
+2,opencode,ledger,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,5,5,no,48,7,6,0,0,done,default,0,1618,,
+2,opencode,shop,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,6,6,no,110,15,14,0,0,done,default,0,5339,,
+2,opencode,planner,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,7,7,no,126,11,10,0,0,done,default,0,7502,,
+2,opencode,monorepo,omlx/Inkling-2-Mini-oQ4e-mtp,7,7,6,6,no,61,9,8,0,0,done,default,0,2090,,
+2,opencode,incident,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,6,6,no,155,11,10,0,0,done,default,0,11360,,
+2,opencode,booking,omlx/Inkling-2-Mini-oQ4e-mtp,5,5,9,9,no,117,11,10,1,1,done,default,0,6026,,
+2,opencode,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,1,4,1,9,no,548,9,6,0,0,exit 1,default,3,16382,output-limit,test_duplicate_business_event test_out_of_order test_retry test_cross_partition_duplicate test_duplicate_delivery_and_failed_gap test_restart_with_uncommitted_success test_revocation_is_local test_same_offsets_different_partitions test_sparse_prefix test_stale_callbacks test_unknown_and_late
+3,opencode,ledger,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,5,5,no,32,6,5,0,0,done,default,0,899,,
+3,opencode,shop,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,6,6,no,73,5,4,0,0,done,default,0,4017,,
+3,opencode,planner,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,7,7,no,117,11,10,0,0,done,default,0,4473,,
+3,opencode,monorepo,omlx/Inkling-2-Mini-oQ4e-mtp,7,7,6,6,no,65,16,15,0,0,done,default,0,1584,,
+3,opencode,incident,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,6,6,no,165,19,18,0,0,done,default,0,10352,,
+3,opencode,booking,omlx/Inkling-2-Mini-oQ4e-mtp,5,5,9,9,no,140,10,9,0,0,done,default,0,8547,,
+3,opencode,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,1,4,1,9,no,1082,12,6,0,0,exit 1,default,6,16382,output-limit,test_duplicate_business_event test_out_of_order test_retry test_cross_partition_duplicate test_duplicate_delivery_and_failed_gap test_restart_with_uncommitted_success test_revocation_is_local test_same_offsets_different_partitions test_sparse_prefix test_stale_callbacks test_unknown_and_late
+4,opencode,shop,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,6,6,no,110,14,13,1,1,done,default,0,3794,,
+5,opencode,shop,omlx/Inkling-2-Mini-oQ4e-mtp,8,8,6,6,no,83,11,10,0,0,done,default,0,4167,,
+1,opencode,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,9,9,no,155,9,8,0,0,done,medium,0,10898,,
+2,opencode,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,9,9,no,160,11,10,0,0,done,medium,0,10502,,
+3,opencode,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,9,9,no,492,13,10,0,0,done,medium,2,16382,,
+1,opencode,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,9,9,no,71,9,8,0,0,done,low,0,3637,,
+2,opencode,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,8,9,no,91,11,10,0,0,done,low,0,3029,,test_stale_callbacks
+3,opencode,kafka,omlx/Inkling-2-Mini-oQ4e-mtp,4,4,9,9,no,82,9,8,0,0,done,low,0,4732,,

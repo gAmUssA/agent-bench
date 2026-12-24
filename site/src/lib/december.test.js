@@ -56,3 +56,38 @@ it('checks all nine hard trials and isolates the single Kafka miss', () => {
     expect(report).toContain(`| ${label} | ${times.join('s | ')}s | ${median(times)}s | ${solved}/${group.length} | ${score} |`)
   }
 })
+
+it('keeps the OpenCode Kafka retests separate from the default rounds', () => {
+  const report = bySlug.get('inkling-opencode').body
+  const rows = trials('inkling-opencode/trials.csv')
+  const baseline = rows.filter(row => row.effort === 'default')
+  expect(rows).toHaveLength(29)
+  expect(baseline).toHaveLength(23)
+  expect(rows.every(row => row.edits === 'no' && row.harness === 'opencode')).toBe(true)
+  for (const [effort, name] of [['default', 'Default'], ['medium', 'Medium'], ['low', 'Low']]) {
+    const group = rows.filter(row => row.task === 'kafka' && row.effort === effort)
+    expect(group.map(row => row.rep)).toEqual(['1', '2', '3'])
+    const times = rounds(group)
+    const solved = group.filter(row => row.status === 'done' && !row.missed).length
+    expect(report).toContain(`| ${name} | ${times.join('s | ')}s | ${median(times)}s | ${solved}/3 | ${sum(group, 'hidden')}/27 | ${sum(group, 'truncations')} |`)
+  }
+  for (const row of rows) {
+    expect(row.model).toBe('omlx/Inkling-2-Mini-oQ4e-mtp')
+    if (row.error) {
+      expect([row.error, row.status, row.task]).toEqual(['output-limit', 'exit 1', 'kafka'])
+      expect(Number(row.truncations)).toBeGreaterThanOrEqual(3)
+    } else {
+      expect(row.status).toBe('done')
+    }
+  }
+  for (const [label, tasks] of [
+    ['Python', ['ledger', 'shop', 'planner', 'monorepo']],
+    ['Hard', ['incident', 'booking', 'kafka']],
+  ]) {
+    const group = baseline.filter(row => tasks.includes(row.task))
+    const solved = group.filter(row => row.status === 'done' && !row.missed).length
+    const score = sum(group, 'hidden') + '/' + sum(group, 'total_hidden')
+    const times = rounds(group.filter(row => Number(row.rep) <= 3))
+    expect(report).toContain(`| ${label} | OpenCode | ${solved}/${group.length} | ${score} | ${times.join(', ')} | ${median(times)}s |`)
+  }
+})
