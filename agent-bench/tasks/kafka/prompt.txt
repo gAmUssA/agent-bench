@@ -1,0 +1,6 @@
+Our Kafka projection sometimes double-applies payments after a restart and sometimes
+loses them after a rebalance. Fix the Java 17 consumer in Consumer.java. The offline
+driver models delivery order and asynchronous completions. Read CONTRACT.md and run
+python3 -m unittest -v before and after. No broker or external libraries are needed.
+Change only Consumer.java. Explain how you handle offset gaps, stale callbacks and
+redelivery in your final answer.

@@ -1,0 +1,4 @@
+{
+  "before": {"attempts": 2, "key_source": "notice", "pool_size": 4, "template": "v8"},
+  "current": {"attempts": 4, "key_source": "trace", "pool_size": 8, "template": "v9"}
+}

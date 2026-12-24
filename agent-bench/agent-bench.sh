@@ -19,6 +19,7 @@
 #                   tasks before their deps END, and capacity-limited
 #                   resources across config/graph/scheduler where a blocked
 #                   task must not block lower-priority ones   (5/8; 7 hidden)
+#   -t agentic-hard: incident,booking,kafka. See tasks/agentic-hard.md.
 #
 # Per (harness, task, model) run, graded after the agent stops:
 #   visible / hidden  tests passed, always against the PRISTINE tests
@@ -54,6 +55,16 @@ while getopts "h:t:p:" opt; do
 done
 shift $((OPTIND - 1))
 [[ $# -gt 0 ]] || { sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+if [[ $tasks == agentic-hard ]]; then tasks=incident,booking,kafka; fi
+if [[ ,$tasks, == *,kafka,* ]]; then
+    for tool in java javac; do
+        version=$("$tool" -version 2>&1) || { echo "Kafka requires a JDK 17+ ($tool unavailable)" >&2; exit 1; }
+        if [[ ! $version =~ (version|javac)[[:space:]]+\"?([0-9]+) ]] || (( BASH_REMATCH[2] < 17 )); then
+            echo "Kafka requires a JDK 17+ (check $tool -version)" >&2
+            exit 1
+        fi
+    done
+fi
 # Provider ids differ per harness: OpenCode reads models.dev ("fireworks-ai").
 case $provider in
     ollama)    pi_prov=ollama;    oc_prov=ollama
@@ -124,13 +135,21 @@ results="$OUT/results.tsv"
 # (a single run of 12 can outlive a background-job time limit).
 [[ "${AGENT_BENCH_APPEND:-}" == 1 ]] || : > "$results"
 
+test_digest() {
+    (cd "$1" && find tests \( -name '*.py' -o -name '*.java' \) -exec shasum {} + | sort | shasum)
+}
+
 # "passed total" for test modules matching a glob, run in dir $1
 grade() {
     (cd "$1" && python3 - "$2" <<'PY'
 import sys, unittest, io
 suite = unittest.defaultTestLoader.discover("tests", pattern=sys.argv[1], top_level_dir=".")
+total = suite.countTestCases()
 r = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)
-print(r.testsRun - len(r.failures) - len(r.errors), r.testsRun)
+if not total or r.testsRun != total:
+    print(0, total or "?")
+else:
+    print(total - len(r.failures) - len(r.errors) - len(r.skipped), total)
 PY
     ) 2>/dev/null || echo "0 ?"
 }
@@ -245,7 +264,7 @@ for h in ${harnesses//,/ }; do
         cp -R "$tdir/fixture/." "$work/"
         # a task may generate bulk the model has to navigate (monorepo); deterministic, never committed
         if [[ -f $tdir/gen.py ]]; then python3 "$tdir/gen.py" "$work" || { echo "gen.py failed for $t" >&2; exit 1; }; fi
-        before=$(cd "$work" && find tests -name '*.py' -exec shasum {} + | sort | shasum)
+        before=$(test_digest "$work") || exit 1
 
         echo "########## $h / $t / $provider/$m ##########"
         start=$(date +%s)
@@ -253,11 +272,22 @@ for h in ${harnesses//,/ }; do
         rc=$?
         secs=$(( $(date +%s) - start ))
 
-        after=$(cd "$work" && find tests -name '*.py' -exec shasum {} + | sort | shasum)
-        tampered=no; [[ "$before" == "$after" ]] || tampered=YES
-        rm -rf "$work/tests"; cp -R "$tdir/fixture/tests" "$work/tests"
+        tampered=no
+        if ! after=$(test_digest "$work") || [[ "$before" != "$after" ]]; then tampered=YES; fi
+        rm -rf "$work/tests" && cp -R "$tdir/fixture/tests" "$work/tests" || exit 1
+        if [[ $t == incident ]]; then
+            for asset in gateway.py rollout.json events.log.txt; do
+                if ! cmp -s "$tdir/fixture/$asset" "$work/$asset"; then
+                    tampered=YES
+                    rm -f "$work/$asset" && cp "$tdir/fixture/$asset" "$work/" || exit 1
+                fi
+            done
+        fi
         read -r vis_ok vis_n <<<"$(grade "$work" 'test_*.py')"
-        cp "$tdir/hidden/"*.py "$work/tests/"
+        cp "$tdir/hidden/"*.py "$work/tests/" || exit 1
+        if [[ $t == incident ]]; then
+            cp "$tdir/fixture/dispatch.py" "$work/tests/original.py" || exit 1
+        fi
         read -r hid_ok hid_n <<<"$(grade "$work" 'test_hidden*.py')"
         read -r turns tools failed malformed <<<"$(count_events "$h" "$dir/events.jsonl")"
         cp -R "$work" "$dir/work"; rm -rf "$work"
