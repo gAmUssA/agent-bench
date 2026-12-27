@@ -33,9 +33,10 @@ grade_kotlin() {
 }
 grade_swift() {
   local src="$1" w="$2" bin="$w/p"
-  if ! swiftc -swift-version 6 -parse-as-library "$src" -o "$bin" 2>"$w/c.err"; then
-    cp "$src" "$w/main.swift"
-    swiftc -swift-version 6 "$w/main.swift" -o "$bin" 2>"$w/c.err" || { echo "COMPILE fail | $(grep -m1 error: "$w/c.err" | head -c 120)"; return; }
+  # -parse-as-library on a file named main.swift rejects a correct @main program.
+  cp "$src" "$w/Prog.swift"
+  if ! swiftc -swift-version 6 -parse-as-library "$w/Prog.swift" -o "$bin" 2>"$w/c.err"; then
+    echo "COMPILE fail | $(grep -m1 error: "$w/c.err" | head -c 120)"; return
   fi
   local r; r="$(timeout 20 "$bin" 2>"$w/r.err")"
   [[ $? -ne 0 ]] && { echo "COMPILE ok | RUN fail | $(head -1 "$w/r.err")"; return; }

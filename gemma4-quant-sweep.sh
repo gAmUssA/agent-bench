@@ -32,7 +32,6 @@ for q in "${quants[@]}"; do
   sz=$(ollama list 2>/dev/null | awk -v t="$REPO:$q" '$1==t{print $3" "$4}')
   say "[$q] size: ${sz:-?}"
 
-  # run the single-model benchmark, tee to log
   "$HERE/ollama-code-bench-one.sh" "$tag" 2>&1 | tee -a "$LOG"
 done
 

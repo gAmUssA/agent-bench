@@ -76,7 +76,9 @@ def contest(task, key):
     if not os.path.exists(f):
         return None
     j = json.loads(Path(f).read_text())
-    return (j["status"] == "passed", j["rounds"], j["seconds"], *session(d))
+    # A multi-round total can pass 2700s without any round being killed.
+    capped = j["capped"] if "capped" in j else (j["rounds"] == 1 and j["seconds"] >= 2700)
+    return (j["status"] == "passed", j["rounds"], j["seconds"], *session(d), capped)
 
 
 def table_agent():
@@ -128,10 +130,10 @@ def read(name):
 
 
 def measurements(c):
-    passed, rounds, seconds, turns, tokens, cost = c
+    passed, rounds, seconds, turns, tokens, cost, capped = c
     return {
         "passed": passed, "rounds": rounds, "seconds": seconds, "turns": turns,
-        "tokens": tokens, "cost": cost, "capped": seconds >= 2700,
+        "tokens": tokens, "cost": cost, "capped": capped,
     }
 
 

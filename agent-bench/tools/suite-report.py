@@ -146,11 +146,14 @@ def junie_section():
             if len(c) > 9 and c[0] == "junie":
                 lines.append(f"| ledger | {n} | visible {c[3]}/{c[4]}, hidden {c[5]}/{c[6]} | {c[8]} |")
     for task in ("weather", "flappy"):
-        for d in sorted(glob.glob(f"{R}/{task}/junie-blend-rep[0-9]")):
+        for d in sorted(glob.glob(f"{R}/{task}/junie-blend-rep[0-9]*")):
+            match = re.fullmatch(r"junie-blend-rep(\d+)", Path(d).name)
+            if not match:
+                continue
             f = d + "/out/result.json"
             if os.path.exists(f):
                 j = json.loads(Path(f).read_text())
-                lines.append(f"| {task} | {d[-1]} | {j['status']} in {j['rounds']} round(s) | {fmt(j['seconds'])} |")
+                lines.append(f"| {task} | {match.group(1)} | {j['status']} in {j['rounds']} round(s) | {fmt(j['seconds'])} |")
     return "\n".join(lines)
 
 

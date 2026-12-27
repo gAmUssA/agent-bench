@@ -19,9 +19,9 @@ interval=${INTERVAL:-60}
 
 stop_all() {
   ~/.local/share/junie-local/current/serverctl.sh stop >/dev/null 2>&1
-  pkill -f omlx-server; pkill -f llama-server; pkill -f "mtplx serve"; "$INFERD_HOME/run.sh" stop >/dev/null 2>&1; rec stop >/dev/null 2>&1
+  pkill -f omlx-server; pkill -f llama-server; pkill -f "mtplx serve"; pkill -f "splash serve"; "$INFERD_HOME/run.sh" stop >/dev/null 2>&1; rec stop >/dev/null 2>&1
   ollama ps 2>/dev/null | awk 'NR>1{print $1}' | while read -r m; do ollama stop "$m"; done
-  for _ in $(seq 1 30); do pgrep -f "omlx-server|llama-server|mtplx serve|rec serve" >/dev/null || break; sleep 2; done
+  for _ in $(seq 1 30); do pgrep -f "omlx-server|llama-server|mtplx serve|rec serve|splash serve" >/dev/null || break; sleep 2; done
   sleep 10
 }
 

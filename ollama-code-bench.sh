@@ -33,8 +33,14 @@ rm -rf "$OUT"; mkdir -p "$LIB"
 
 # --- one-time: coroutines jar for the Kotlin compile -----------------------
 if [[ ! -f "$COROUTINES_JAR" ]]; then
-  curl -s -o "$COROUTINES_JAR" \
-    "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/$COROUTINES_VER/kotlinx-coroutines-core-jvm-$COROUTINES_VER.jar"
+  jar_tmp=$(mktemp)
+  if ! curl -fsSL -o "$jar_tmp" \
+    "https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/$COROUTINES_VER/kotlinx-coroutines-core-jvm-$COROUTINES_VER.jar"; then
+    rm -f "$jar_tmp"
+    echo "could not download the coroutines jar" >&2
+    exit 1
+  fi
+  mv "$jar_tmp" "$COROUTINES_JAR"
 fi
 
 # --- models (coding-capable; small chat models excluded) -------------------

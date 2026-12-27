@@ -16,8 +16,22 @@ main() (
   python3 agent-bench/tools/suite-report.py --json "$tmp/data.json"
   jq -e '.setups[0].decode == [120,110,130]' "$tmp/data.json"
   rm "$BENCH_ROOT/weather/telemetry.tsv"
+  mkdir -p "$BENCH_ROOT/weather/junie-blend-rep10/out" "$BENCH_ROOT/weather/junie-blend-rep2/out"
+  printf '%s\n' '{"status":"passed","rounds":1,"seconds":90}' > "$BENCH_ROOT/weather/junie-blend-rep10/out/result.json"
+  printf '%s\n' '{"status":"passed","rounds":1,"seconds":40}' > "$BENCH_ROOT/weather/junie-blend-rep2/out/result.json"
   python3 agent-bench/tools/suite-report.py >"$tmp/report"
   grep -q 'No contest swap samples' "$tmp/report"
+  BENCH_ROOT="$BENCH_ROOT" python3 - << 'PY'
+import importlib.util
+spec = importlib.util.spec_from_file_location("suite_report", "agent-bench/tools/suite-report.py")
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+text = mod.junie_section()
+if "| weather | 10 | passed in 1 round(s) | 90 |" not in text:
+    raise SystemExit("rep 10 was dropped or numbered from the last path character:\n" + text)
+if "| weather | 2 | passed in 1 round(s) | 40 |" not in text:
+    raise SystemExit("rep 2 missing:\n" + text)
+PY
   echo 'PASS: isolated report, legacy TSV, high swap and missing telemetry'
 )
 main "$@"
