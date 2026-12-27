@@ -72,7 +72,8 @@ exit 1'
   # so the test does not sleep for the socket to come up.
   cat >"$sandbox/server.py" <<'PY'
 import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
+from socketserver import TCPServer
 
 expected = sys.argv[1]
 log_path = sys.argv[2]
@@ -99,7 +100,8 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
-server = HTTPServer(("127.0.0.1", 0), Handler)
+# TCPServer skips the reverse lookup HTTPServer performs while binding.
+server = TCPServer(("127.0.0.1", 0), Handler)
 sys.stdout.write(str(server.server_address[1]) + "\n")
 sys.stdout.flush()
 server.serve_forever()

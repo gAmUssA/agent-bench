@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# agent-bench/repro/splash/run.sh --check, against a stub /v1/models served by
-# python's http.server on a free port. splash, pi and opencode are stubs on
-# PATH: only their presence is checked, and no model is ever run.
+# agent-bench/repro/splash/run.sh --check against a stub /v1/models.
+# splash, pi and opencode are PATH stubs; no model is run.
 set -euo pipefail
 
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
@@ -34,10 +33,32 @@ main() (
   printf 'PASS: no server is refused, with the command that starts one\n'
 
   printf '{"data":[{"id":"unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"}]}' >"$sandbox/www/v1/models"
-  python3 -m http.server "$port" --bind 127.0.0.1 --directory "$sandbox/www" >/dev/null 2>&1 &
+  # TCPServer skips the reverse lookup http.server performs on the CI runner.
+  python3 - "$port" "$sandbox/www/v1/models" <<'PY' &
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+from socketserver import TCPServer
+import sys
+body = Path(sys.argv[2])
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        return
+    def do_GET(self):
+        if self.path.split("?", 1)[0] != "/v1/models":
+            self.send_error(404)
+            return
+        data = body.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+TCPServer.allow_reuse_address = True
+TCPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
+PY
   server=$!
   local _
-  for _ in $(seq 50); do curl -sf "http://127.0.0.1:$port/v1/models" >/dev/null && break; sleep 0.1; done
+  for _ in $(seq 50); do curl -sf --max-time 1 --noproxy '*' "http://127.0.0.1:$port/v1/models" >/dev/null && break; sleep 0.1; done
   if err=$(check); then fail "accepted a server serving another model"; fi
   [[ "$err" == *"unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"* ]] || fail "wrong-model message names no served model: $err"
   printf 'PASS: a server serving another model is refused, naming what it serves\n'
