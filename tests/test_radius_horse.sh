@@ -7,7 +7,7 @@ main() (
   trap 'rm -rf "$tmp"' EXIT
   export HOME="$tmp" BENCH_ROOT="$tmp/rerun" PATH="$tmp/bin:$PATH"
   root="$tmp/agent-bench"
-  mkdir -p "$root/weather" "$tmp/bin" "$HOME/.cache/agent-bench/horse/radius-glm-5.3-flash"
+  mkdir -p "$root/weather" "$tmp/bin"
   cp agent-bench/suite-radius.sh "$root/"
   cat >"$tmp/bin/pi" <<'PI'
 #!/usr/bin/env bash
@@ -47,7 +47,6 @@ CONTEST
   bash "$root/suite-radius.sh" 1
   grep -qx 'horse 1' "$BENCH_ROOT/seen"
   grep -qx 'weather 8' "$BENCH_ROOT/seen"
-  [[ -d "$HOME/.cache/agent-bench/horse/radius-glm-5.3-flash" ]]
   python3 agent-bench/tools/radius-report.py >"$tmp/page"
   grep -Fq '## Three.js horse' "$tmp/page"
   grep -Fq '| GLM-5.3 Flash | 0.15 / 0.50 | 5.00 |' "$tmp/page"

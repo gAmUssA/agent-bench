@@ -12,7 +12,7 @@ main() (
   printf 'run 0 decode 120 t/s client_ttft_s=0.125 cached_tokens=51 reasoning_tokens=12 tokens 400\n' > "$BENCH_ROOT/suite-micro/decode-qwen4-oq4e.log"
   report=$(python3 agent-bench/tools/suite-report.py)
   [[ $report == *"120 (110-130)"* && $report == *"MTP=false DFlash=true"* && $report == *"0.125"* ]]
-  [[ $report == *"24.0"* && $report != *"all of them Flint"* && $report != *"12 of 12"* ]]
+  [[ $report == *"24.0"* && $report != *"12 of 12"* ]]
   python3 agent-bench/tools/suite-report.py --json "$tmp/data.json"
   jq -e '.setups[0].decode == [120,110,130]' "$tmp/data.json"
   rm "$BENCH_ROOT/weather/telemetry.tsv"

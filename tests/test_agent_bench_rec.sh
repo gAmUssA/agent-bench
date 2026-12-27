@@ -22,7 +22,9 @@ fi
 exit 0"
   mkdir -p "$sandbox/bin"
   # Keep the real rec, and the other CLIs the report would query, off PATH.
-  run_path="$sandbox/bin:$(dirname -- "$(command -v python3)"):/usr/bin:/bin:/usr/sbin:/sbin"
+  # The interpreter's own directory can contain ollama, whose `list` has no timeout.
+  ln -s "$(python3 -c 'import sys; print(sys.executable)')" "$sandbox/bin/python3"
+  run_path="$sandbox/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
   out_stamp=$(find "$repo/bench-out" -exec stat -f '%N %m %z' {} + 2>/dev/null | sort || true)
   bench_stamp=$(find "$repo/bench-results" -type f -print0 2>/dev/null | sort -z | xargs -0 shasum 2>/dev/null || true)
@@ -72,7 +74,8 @@ exit 1'
   # so the test does not sleep for the socket to come up.
   cat >"$sandbox/server.py" <<'PY'
 import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
+from socketserver import TCPServer
 
 expected = sys.argv[1]
 log_path = sys.argv[2]
@@ -99,7 +102,8 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
-server = HTTPServer(("127.0.0.1", 0), Handler)
+# TCPServer skips the reverse lookup HTTPServer performs while binding.
+server = TCPServer(("127.0.0.1", 0), Handler)
 sys.stdout.write(str(server.server_address[1]) + "\n")
 sys.stdout.flush()
 server.serve_forever()

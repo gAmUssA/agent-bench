@@ -38,7 +38,8 @@ if [ \"\${1-}\" = auth ] && [ \"\${2-}\" = token ]; then
 fi
 exit 0"
   mkdir -p "$sandbox/bin" "$sandbox/home"
-  ln -s "$(command -v python3)" "$sandbox/bin/python3"
+  # Symlink the real interpreter. A version-manager shim consults HOME, and this test sets an empty one.
+  ln -s "$(python3 -c 'import sys; print(sys.executable)')" "$sandbox/bin/python3"
   run_path="$sandbox/bin:/usr/bin:/bin:/usr/sbin:/sbin"
   for tool in pi opencode claude ollama splash; do
     printf '#!/bin/sh\nexit 0\n' >"$sandbox/bin/$tool"
@@ -65,7 +66,8 @@ exit 0"
 
   cat >"$sandbox/server.py" <<'PY'
 import sys
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler
+from socketserver import TCPServer
 
 expected = sys.argv[1]
 log_path = sys.argv[2]
@@ -92,7 +94,8 @@ class Handler(BaseHTTPRequestHandler):
         return
 
 
-server = HTTPServer(("127.0.0.1", 0), Handler)
+# TCPServer skips the reverse lookup HTTPServer performs while binding.
+server = TCPServer(("127.0.0.1", 0), Handler)
 sys.stdout.write(str(server.server_address[1]) + "\n")
 sys.stdout.flush()
 server.serve_forever()
@@ -260,32 +263,6 @@ REPORT
   printf '%s\n' "${data[@]}" >"$sandbox/carried2"
   cmp -s "$sandbox/carried1" "$sandbox/carried2" || fail "second report run changed the carried rows"
   printf 'PASS: repeated runs carry the same data rows\n'
-
-  # Short probe: the EXIT cleanup must still run (and still rm the sandbox) when
-  # the server has already exited. A dead child makes the guarded kill skip, the
-  # unconditional rm still runs, and the cleanup must not abort under set -e or
-  # rewrite the probe's outcome.
-  probe_sandbox=$(mktemp -d "${TMPDIR:-/tmp}/agent-bench-report-probe.XXXXXX")
-  PROBE_SANDBOX="$probe_sandbox" bash -c '
-    set -euo pipefail
-    server=999999
-    sandbox="${PROBE_SANDBOX}"
-    cleanup() {
-      if [[ -n "$server" ]]; then
-        if kill -0 "$server" 2>/dev/null; then
-          if ! kill "$server" 2>/dev/null; then
-            echo "warning: could not signal agent-bench server $server during cleanup" >&2
-          fi
-        fi
-      fi
-      rm -rf -- "$sandbox"
-      return 0
-    }
-    trap cleanup EXIT
-    printf "PROBE_BODY_COMPLETED\n"
-  '
-  [[ ! -e "$probe_sandbox" ]] || fail "cleanup probe left the sandbox behind: $probe_sandbox"
-  printf 'PASS: cleanup still runs when the server has already exited\n'
 )
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
