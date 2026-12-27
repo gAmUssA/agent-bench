@@ -9,7 +9,12 @@ main() (
   local repo sandbox port server=""
   repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
   sandbox=$(mktemp -d "${TMPDIR:-/tmp}/splash-repro-test.XXXXXX")
-  trap '[[ -n "$server" ]] && kill "$server" 2>/dev/null; rm -rf -- "$sandbox"; return 0' EXIT
+  # A `return` in the trap command itself returns from this subshell and clears `exit 1`.
+  cleanup() {
+    if [[ -n "${server:-}" ]]; then kill "$server" 2>/dev/null || true; fi
+    rm -rf -- "$sandbox"
+  }
+  trap cleanup EXIT
 
   mkdir -p "$sandbox/bin" "$sandbox/www/v1"
   local tool
@@ -17,7 +22,7 @@ main() (
     printf '#!/bin/sh\nexit 0\n' >"$sandbox/bin/$tool"
     chmod +x "$sandbox/bin/$tool"
   done
-  port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+  port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')
 
   # Run the check; print its stderr, succeed iff it accepts.
   check() {
@@ -34,7 +39,7 @@ main() (
 
   printf '{"data":[{"id":"unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"}]}' >"$sandbox/www/v1/models"
   # TCPServer skips the reverse lookup http.server performs on the CI runner.
-  python3 - "$port" "$sandbox/www/v1/models" <<'PY' &
+  python3 - "$sandbox/port" "$sandbox/www/v1/models" <<'PY' &
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from socketserver import TCPServer
@@ -54,10 +59,15 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 TCPServer.allow_reuse_address = True
-TCPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()
+server = TCPServer(("127.0.0.1", 0), Handler)
+Path(sys.argv[1]).write_text(str(server.server_address[1]))
+server.serve_forever()
 PY
   server=$!
   local _
+  for _ in $(seq 50); do [[ -s "$sandbox/port" ]] && break; sleep 0.05; done
+  port=$(<"$sandbox/port")
+  [[ "$port" =~ ^[0-9]+$ ]] || fail "models server published no port"
   for _ in $(seq 50); do curl -sf --max-time 1 --noproxy '*' "http://127.0.0.1:$port/v1/models" >/dev/null && break; sleep 0.1; done
   if err=$(check); then fail "accepted a server serving another model"; fi
   [[ "$err" == *"unsloth/Qwen3.8-27B-GGUF:UD-Q4_K_M"* ]] || fail "wrong-model message names no served model: $err"

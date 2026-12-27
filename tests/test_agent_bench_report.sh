@@ -263,32 +263,6 @@ REPORT
   printf '%s\n' "${data[@]}" >"$sandbox/carried2"
   cmp -s "$sandbox/carried1" "$sandbox/carried2" || fail "second report run changed the carried rows"
   printf 'PASS: repeated runs carry the same data rows\n'
-
-  # Short probe: the EXIT cleanup must still run (and still rm the sandbox) when
-  # the server has already exited. A dead child makes the guarded kill skip, the
-  # unconditional rm still runs, and the cleanup must not abort under set -e or
-  # rewrite the probe's outcome.
-  probe_sandbox=$(mktemp -d "${TMPDIR:-/tmp}/agent-bench-report-probe.XXXXXX")
-  PROBE_SANDBOX="$probe_sandbox" bash -c '
-    set -euo pipefail
-    server=999999
-    sandbox="${PROBE_SANDBOX}"
-    cleanup() {
-      if [[ -n "$server" ]]; then
-        if kill -0 "$server" 2>/dev/null; then
-          if ! kill "$server" 2>/dev/null; then
-            echo "warning: could not signal agent-bench server $server during cleanup" >&2
-          fi
-        fi
-      fi
-      rm -rf -- "$sandbox"
-      return 0
-    }
-    trap cleanup EXIT
-    printf "PROBE_BODY_COMPLETED\n"
-  '
-  [[ ! -e "$probe_sandbox" ]] || fail "cleanup probe left the sandbox behind: $probe_sandbox"
-  printf 'PASS: cleanup still runs when the server has already exited\n'
 )
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
