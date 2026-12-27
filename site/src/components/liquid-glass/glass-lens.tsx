@@ -137,7 +137,7 @@ function paintOptions(
         if (m.width < 1) continue
         // Labels are drawn as the page shows them (`uppercase` tabs).
         const raw = n.textContent.trim()
-        const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : raw
+        const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : st.textTransform === 'capitalize' ? raw.replace(/(^|\s)(\S)/g, (_, gap: string, ch: string) => gap + ch.toLocaleUpperCase(lang)) : raw
         for (const [ctx, color] of [
           [back, through(st.color)],
           [front, selectedColor],

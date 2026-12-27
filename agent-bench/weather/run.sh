@@ -38,10 +38,11 @@ round=0 start=0
 
 say() { printf '%s [%s] %s\n' "$(date +%H:%M:%S)" "$name" "$*" | tee -a "$root/out/run.log"; }
 save() { printf 'round=%s\nstart=%s\n' "$round" "$start" >"$state"; }
-finish() { # status
-  local now; now=$(date +%s)
-  printf '{"name":"%s","provider":"%s","model":"%s","status":"%s","rounds":%s,"seconds":%s}\n' \
-    "$name" "$prov" "$model" "$1" "$round" "$((now - start))" >"$root/out/result.json"
+finish() { # status [capped]
+  local now capped=false; now=$(date +%s)
+  [ "${2:-}" = capped ] && capped=true
+  printf '{"name":"%s","provider":"%s","model":"%s","status":"%s","rounds":%s,"seconds":%s,"capped":%s}\n' \
+    "$name" "$prov" "$model" "$1" "$round" "$((now - start))" "$capped" >"$root/out/result.json"
   say "result: $1 after $round rounds, $((now - start)) s"
   [ "$1" = passed ]
 }
@@ -100,7 +101,8 @@ while :; do
         --no-extensions --no-skills --no-context-files --offline \
         --provider "$prov" --model "$model" "$prompt" </dev/null) >"$root/out/round-$round.txt" 2>&1
   fi
-  say "round $round: harness exited $? ($(wc -c <"$root/out/round-$round.txt" | tr -d ' ') bytes of output)"
+  harness_rc=$?
+  say "round $round: harness exited $harness_rc ($(wc -c <"$root/out/round-$round.txt" | tr -d ' ') bytes of output)"
 
   gate_rc=0
   failure=$("$task/gate.sh" "$root/app" "$root/out" 2>&1) || gate_rc=$?
@@ -111,7 +113,9 @@ while :; do
   if [ "$gate_rc" -eq 0 ]; then
     say "$failure"
     cp "$root/out/gate.png" "$root/out/final.png" 2>/dev/null || cp "$root/out/bot.png" "$root/out/final.png" 2>/dev/null
-    finish passed; exit $?
+    # 124 is timeout(1): the round was killed. Total seconds can exceed 2700 without that.
+    if [ "$harness_rc" -eq 124 ]; then finish passed capped; else finish passed; fi
+    exit $?
   fi
   say "gate failed: $(head -n 1 <<<"$failure")"
   printf '%s\n' "$failure" >"$root/out/gate-failure-$round.txt"

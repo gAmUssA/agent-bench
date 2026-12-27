@@ -87,7 +87,7 @@ function Chart() {
       <p className="group alt"><i /> Hosted on Radius, 1 run</p>
       <ul className="bars" aria-label="Hosted models">{HOSTED.map((b) => row(b, 'hosted'))}</ul>
       <p className="note">
-        Local bars are the median of three runs and hosted bars a single run, so compare within a group before comparing across them. Hosted times include network and provider queueing.
+        Local bars are the median of the counted runs and hosted bars a single run, so compare within a group before comparing across them. The Benford tasks leave out one run. Hosted times include network and provider queueing.
         Bars start at zero. * stopped at the 2,700 s round limit: the app passed the check, but the agent never finished.
       </p>
       </div>
@@ -113,7 +113,7 @@ function Tables() {
     <section className="wrap"><div className="panel">
       <h2>Local models on a 64 GB Mac · December 12</h2>
       <p className="sub">
-        <Link href={hrefFor('omlx-0-8-7')}>December 21 update with oMLX 0.8.7</Link>. The table below shows earlier results, in median seconds per app over three runs. Every run and the screenshots are on <Link href={hrefFor('local-engines-suite')}>the local page</Link>.
+        <Link href={hrefFor('omlx-0-8-7')}>December 21 update with oMLX 0.8.7</Link>. The table below shows earlier results, in median seconds per app over the counted runs. Every run and the screenshots are on <Link href={hrefFor('local-engines-suite')}>the local page</Link>.
       </p>
       <div className="table-scroll">
         <table>

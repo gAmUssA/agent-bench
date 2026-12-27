@@ -53,9 +53,11 @@ swiftc -O "$here/ocr.swift" -o "$out/ocr" 2>"$out/gate-ocr-build.log" || fail "i
 
 truth=$(curl -sf --max-time 20 "https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m" | jq -r '.current.temperature_2m') \
   || fail "internal: could not fetch the reference temperature from Open-Meteo"
+[[ "$truth" =~ ^-?[0-9]+([.][0-9]+)?$ ]] || fail "internal: Open-Meteo returned no temperature (${truth:-empty})"
 
 # grep exits 1 when nothing matches (an empty window); only exit 2 and up is a tool failure.
-days=$({ grep -oEi '\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\b' "$out/gate-ocr.txt" || test $? -eq 1; } | cut -c1-3 | tr 'A-Z' 'a-z' | sort -u | wc -l | tr -d ' ')
+# Full names only: Sun[a-z]* also counted Sunny, Sunset and Sunrise as Sunday.
+days=$({ grep -oEi '\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b' "$out/gate-ocr.txt" || test $? -eq 1; } | cut -c1-3 | tr 'A-Z' 'a-z' | sort -u | wc -l | tr -d ' ')
 match=$({ grep -oE -- '-?[0-9]+([.,][0-9]+)?' "$out/gate-ocr.txt" || test $? -eq 1; } | tr ',' '.' | awk -v t="$truth" 'BEGIN{ok=0} {d=$1-t; if (d<0) d=-d; if (d<=1.5) ok=1} END{print ok}')
 
 [ "$days" -ge 5 ] || fail "The window shows $days distinct weekday names; the 7-day forecast must show at least 5 (Mon, Tue, ...). Text read from the window:

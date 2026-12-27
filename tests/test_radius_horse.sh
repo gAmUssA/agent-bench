@@ -68,6 +68,12 @@ CONTEST
   [[ -e "$tmp/missing/suite-radius/done/glm-5.3-flash-rep1-horse" ]]
   BENCH_ROOT="$tmp/missing" python3 agent-bench/tools/radius-report.py --json "$tmp/miss.json"
   jq -e '.models[] | select(.key=="glm-5.3-flash") | .horse.passed == false' "$tmp/miss.json"
+  cap=$(mktemp -d)
+  mkdir -p "$cap/flappy/radius-glm-5.3-flash-s1/out" "$cap/weather/radius-glm-5.3-flash-s1/out"
+  printf '%s\n' '{"name":"flappy","provider":"radius","model":"glm-5.3-flash","status":"passed","rounds":2,"seconds":2800}' > "$cap/flappy/radius-glm-5.3-flash-s1/out/result.json"
+  printf '%s\n' '{"name":"weather","provider":"radius","model":"glm-5.3-flash","status":"passed","rounds":1,"seconds":2710}' > "$cap/weather/radius-glm-5.3-flash-s1/out/result.json"
+  BENCH_ROOT="$cap" python3 agent-bench/tools/radius-report.py --json "$cap/out.json"
+  jq -e '.models[] | select(.key=="glm-5.3-flash") | .contests.flappy.capped == false and .contests.weather.capped == true' "$cap/out.json" >/dev/null
   echo 'PASS: Radius horse is isolated, uses one round and stays outside four-app totals'
 )
 

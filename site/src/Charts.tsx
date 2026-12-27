@@ -19,7 +19,8 @@ type Row = { name: string; note?: string; values: number[]; tone: 'local' | 'hos
 
 // One horizontal bar per setup at the median, a whisker from lowest to highest run and one dot per run.
 function RangeBars({ rows, unit, ariaLabel }: { rows: Row[]; unit: string; ariaLabel: string }) {
-  const max = Math.max(...rows.flatMap((r) => r.values), 1)
+  const peak = Math.max(0, ...rows.flatMap((r) => r.values))
+  const max = peak > 0 ? peak : 1
   const pos = (v: number) => `${(v / max) * 68}%`
   return (
     <ul className="rbars" aria-label={ariaLabel}>
@@ -39,11 +40,11 @@ function RangeBars({ rows, unit, ariaLabel }: { rows: Row[]; unit: string; ariaL
                   <div className={`bar ${r.tone}`} style={{ width: pos(med) }} />
                   {r.values.length > 1 && <div className="whisker" style={{ left: pos(Math.min(...r.values)), width: `${((Math.max(...r.values) - Math.min(...r.values)) / max) * 68}%` }} />}
                   {r.values.map((v, i) => (
-                    <i key={i} className="dot" style={{ left: pos(v) }} title={`${n(v)} ${unit}`} />
+                    <i key={i} className="dot" style={{ left: pos(v) }} title={`${n(v, unit === '$' ? 2 : 0)} ${unit}`} />
                   ))}
                   <span className="val" style={{ left: `calc(${pos(Math.max(...r.values, med))} + 10px)` }}>
-                    {n(med)} {unit}
-                    {r.values.length > 1 ? ` (${n(Math.min(...r.values))} to ${n(Math.max(...r.values))})` : ''}
+                    {n(med, unit === '$' ? 2 : 0)} {unit}
+                    {r.values.length > 1 ? ` (${n(Math.min(...r.values), unit === '$' ? 2 : 0)} to ${n(Math.max(...r.values), unit === '$' ? 2 : 0)})` : ''}
                     {r.flag ? ` ${r.flag}` : ''}
                     {r.extra ? ` · ${r.extra}` : ''}
                   </span>
@@ -130,7 +131,7 @@ export function LocalCharts() {
     <div className="charts">
       <Panel
         title="Contest runs"
-        sub="Bar at the median of three runs, line from the lowest to the highest, one dot per run. Shorter is better."
+        sub="Bar at the median of the counted runs, line from the lowest to the highest, one dot per run. Shorter is better."
         controls={
           <div className="ctl">
             <GlassTabs<TaskId> aria-label="Task" size="lg" value={task} onValueChange={setTask} options={TASKS.map((t) => ({ value: t.id, label: t.label }))} />

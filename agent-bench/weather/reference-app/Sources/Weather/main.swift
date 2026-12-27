@@ -19,9 +19,12 @@ struct Forecast: Decodable {
         guard let (data, _) = try? await URLSession.shared.data(from: url),
               let f = try? JSONDecoder().decode(Forecast.self, from: data) else { temp = "network error"; return }
         temp = String(format: "%.1f°C", f.current.temperature_2m)
-        let parse = DateFormatter(); parse.dateFormat = "yyyy-MM-dd"
-        let show = DateFormatter(); show.dateFormat = "EEE"
-        days = zip(f.daily.time, f.daily.temperature_2m_max).map { (show.string(from: parse.date(from: $0.0) ?? Date()), String(format: "%.0f°", $0.1)) }
+        let parse = DateFormatter(); parse.locale = Locale(identifier: "en_US_POSIX"); parse.dateFormat = "yyyy-MM-dd"
+        let show = DateFormatter(); show.locale = Locale(identifier: "en_US_POSIX"); show.dateFormat = "EEE"
+        days = zip(f.daily.time, f.daily.temperature_2m_max).compactMap { raw, high in
+            guard let date = parse.date(from: raw) else { return nil }
+            return (show.string(from: date), String(format: "%.0f°", high))
+        }
     }
 }
 

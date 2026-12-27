@@ -1,5 +1,5 @@
 // Headline numbers for the home page. The pages in bench-results/ hold every run; these are the same
-// figures (median of three runs for local setups, one run for hosted models) copied for the chart.
+// figures (median of the counted runs for local setups, one run for hosted models) copied for the chart.
 export const TASKS = [
   { id: 'weather', label: 'Weather app' },
   { id: 'flappy', label: 'Flappy Bird' },
