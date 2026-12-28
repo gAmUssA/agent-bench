@@ -28,7 +28,7 @@ from matrix import (
 
 LABELS = {
     "qwen": "Qwen4 · DFlash2",
-    "cascade": "Nemotron Cascade 3",
+    "nemo": "Mistral NeMo 12B",
     "medium": "Inkling · medium",
     "default": "Inkling · default",
 }

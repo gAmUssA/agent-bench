@@ -35,3 +35,14 @@ matrix.py owns schema version 1. Only the runner writes ROOT/records/PROFILE-TAS
 The reporter emits Markdown to stdout and a CSV at the specified destination. It checks the private records before exporting a fixed column list. Missing or incompatible results fail with a nonzero exit. Add --preview for the fixed first round of Grade School and Ledger only. The full report requires all 800 results. The intervals use 10,000 paired task resamples with seed 20261228. They are descriptive, unadjusted for the six comparisons.
 
 Run the deterministic checks with `PYTHONPATH=agent-bench/tools uv run --no-project --no-python-downloads --python /opt/homebrew/bin/python3 python -B tests/test_matrix.py`.
+
+## Mistral NeMo tool support
+
+The December 28 run used [MLX Community’s 8-bit NeMo Instruct 2407](https://huggingface.co/mlx-community/Mistral-Nemo-Instruct-2407-8bit/tree/cee137b138200237c0b18130cea7d9e279fcd225). The default conversion template rejects tool messages. For this model only, extract the chat_template string from [Mistral’s tokenizer configuration](https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407/blob/04d8a90549d23fc6bd7f642064003592df51e9b3/tokenizer_config.json). In a private model copy, apply the following changes.
+
+1. Change both tool ID length checks from `!= 9` to `< 9`.
+2. When emitting a tool ID, use `tool_call.id[-9:]` for calls and `message.tool_call_id[-9:]` for results. Leave the original IDs intact in the agent.
+3. Save this template in both chat_template.jinja and the chat_template field of tokenizer_config.json. The UTF-8 template SHA-256 is `0c896c4113aaf2b489fdbfed99b18a0f6a23988c2b20e2651c73dbeb6ca9c1be`.
+4. Reload the model while idle. Verify that OpenCode can read a file and write its exact contents to another file before scoring. Exclude that probe.
+
+The initial runner used Cascade 3 in slot four. After the correction we archived its original records and checked that the only runner change was the profile substitution. We carried over seven unchanged Qwen and Inkling results under the new fingerprint and excluded both Cascade attempts. The final comparison uses only the four profiles listed in matrix.py.

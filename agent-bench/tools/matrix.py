@@ -22,7 +22,7 @@ API = "http://127.0.0.1:18000/v1"
 TASKS = Path(__file__).resolve().parents[1] / "tasks"
 PROFILES = {
     "qwen": "Qwen4-35B-A3B-oQ4e-mtp",
-    "cascade": "Nemotron-Labs-Cascade-3-30B-A3B-MLX-4bit",
+    "nemo": "Mistral-Nemo-Instruct-2407-8bit",
     "medium": "Inkling-2-Mini-oQ4e-mtp",
     "default": "Inkling-2-Mini-oQ4e-mtp",
 }
