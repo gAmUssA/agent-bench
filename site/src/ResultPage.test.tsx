@@ -64,6 +64,7 @@ it('links the December trial downloads and Settings Lab reference captures', () 
   for (const [slug, files] of Object.entries({
     'omlx-0-8-9': ['inkling.csv', 'qwen4.csv', 'qwen4-timings.csv'],
     'agentic-hard': ['trials.csv'],
+    'opencode-matrix': ['trials.csv'],
   })) {
     const page = bySlug.get(slug)
     if (!page) throw new Error('Missing report ' + slug)
