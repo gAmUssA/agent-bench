@@ -108,6 +108,13 @@ it('publishes matched local OpenCode attempts with the corresponding scores', ()
   if (preview) expect(tasks).toEqual(['grade-school', 'ledger'])
   for (const [id, label] of profiles) {
     const group = rows.filter(row => row.profile === id)
+    const pilot = group.filter(row => row.rep === '1' && ['grade-school', 'ledger'].includes(row.task))
+    expect(pilot).toHaveLength(2)
+    const passed = pilot.filter(row => row.status === 'pass').length
+    const failed = pilot.filter(row => row.status === 'tests').length
+    const timedOut = pilot.filter(row => row.status === 'timeout').length
+    const unchanged = id === 'nemo' ? 2 : 0
+    expect(body).toContain(`| ${label} | ${passed} | ${failed - unchanged} | ${unchanged} | ${timedOut} |`)
     for (const task of tasks) {
       const attempts = group.filter(row => row.task === task)
       expect(attempts.map(row => row.rep).sort().join('')).toBe(preview ? '1' : '12345')
