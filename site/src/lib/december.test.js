@@ -91,3 +91,34 @@ it('keeps the OpenCode Kafka retests separate from the default rounds', () => {
     expect(report).toContain(`| ${label} | OpenCode | ${solved}/${group.length} | ${score} | ${times.join(', ')} | ${median(times)}s |`)
   }
 })
+
+it('publishes matched local OpenCode attempts with the corresponding scores', () => {
+  const body = bySlug.get('opencode-matrix').body
+  const rows = trials('opencode-matrix/trials.csv')
+  const preview = body.includes('## First two tasks')
+  const profiles = [
+    ['qwen', 'Qwen4 · DFlash2'],
+    ['nemo', 'Mistral NeMo 12B'],
+    ['medium', 'Inkling · medium'],
+    ['default', 'Inkling · default'],
+  ]
+  expect(rows).toHaveLength(preview ? 8 : 800)
+  const tasks = [...new Set(rows.map(row => row.task))].sort()
+  expect(tasks).toHaveLength(preview ? 2 : 40)
+  if (preview) expect(tasks).toEqual(['grade-school', 'ledger'])
+  for (const [id, label] of profiles) {
+    const group = rows.filter(row => row.profile === id)
+    for (const task of tasks) {
+      const attempts = group.filter(row => row.task === task)
+      expect(attempts.map(row => row.rep).sort().join('')).toBe(preview ? '1' : '12345')
+    }
+    if (preview) {
+      const status = { pass: 'Passed', tests: 'Failed tests', protected: 'Protected files changed', timeout: 'Timed out', limit: 'Output limit', agent: 'Agent error', 'grading-timeout': 'Grading timeout' }
+      const outcomes = group.map(row => status[row.status] + ' · ' + Number(row.seconds).toFixed(2) + 's')
+      expect(body).toContain(`| ${label} | ${outcomes.join(' | ')} | ${sum(group, 'reasoning')} | ${sum(group, 'tool_errors')} | ${sum(group, 'truncations')} |`)
+    } else {
+      const count = group.filter(row => row.status === 'pass').length
+      expect(body).toContain(`| ${label} | ${count}/200 | ${(count / 2).toFixed(1)}% |`)
+    }
+  }
+})

@@ -38,6 +38,7 @@ export const RECS = [
 ]
 
 export const CURRENT = [
+  { slug: 'opencode-matrix', title: 'OpenCode on Inkling, Qwen4 and Mistral NeMo', sub: 'First results from Grade School and Ledger. The full comparison covers 40 tasks, five attempts and two reasoning settings for Inkling.' },
   { slug: 'inkling-opencode', title: 'Inkling with OpenCode on oMLX', sub: 'Compare 23 trials with pi, see how six Kafka retests changed the result and download the medium-effort profile.' },
   { slug: 'agentic-hard', title: 'Production Incident, Double Booking and Kafka Consumer', sub: 'Inkling with pi solved 8 of 9 trials and passed 71/72 hidden checks. See the Kafka miss and SwiftUI Settings Lab reference app.' },
   { slug: 'omlx-0-8-9', title: 'Inkling and Qwen4 on oMLX 0.8.9', sub: 'Compare 70 coding trials. DFlash2 cut Qwen4’s median time by 43%. Inkling finished within three seconds of its DSpark baseline.' },

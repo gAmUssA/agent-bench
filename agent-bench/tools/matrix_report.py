@@ -1,0 +1,182 @@
+"""Validate local trials and export a matched comparison. See matrix.md."""
+
+import argparse
+import csv
+import itertools
+import json
+import math
+import random
+import statistics
+import sys
+from collections import Counter
+from pathlib import Path
+
+from matrix import (
+    CORE,
+    HARD,
+    KATAS,
+    METRICS,
+    PILOT,
+    PROFILES,
+    REPS,
+    STATUSES,
+    filename,
+    fingerprint,
+    plan,
+    validate,
+)
+
+LABELS = {
+    "qwen": "Qwen4 · DFlash2",
+    "nemo": "Mistral NeMo 12B",
+    "medium": "Inkling · medium",
+    "default": "Inkling · default",
+}
+FIELDS = ["profile", "task", "rep", "status", "seconds", *METRICS]
+
+
+def load(root, preview=False):
+    expected = list(plan())
+    digest = fingerprint(root)
+    paths = {filename(root, slot) for slot in expected}
+    if set((root / "records").glob("*.json")) - paths:
+        raise ValueError("Unexpected record in matrix")
+    results = []
+    for slot in expected:
+        if preview and (slot[1] not in PILOT or slot[2] != 1):
+            continue
+        row = json.loads(filename(root, slot).read_text())
+        validate(row, slot, digest)
+        if (
+            type(row["rep"]) is not int
+            or type(row["seconds"]) not in (int, float)
+            or not math.isfinite(row["seconds"])
+        ):
+            raise ValueError(f"Invalid numeric fields {slot}")
+        results.append({k: row[k] for k in FIELDS})
+    return results, digest
+
+
+def paired(a, b):
+    if not a or set(a) != set(b):
+        raise ValueError("Need the same nonempty task set")
+    delta = [a[t] - b[t] for t in sorted(a)]
+    rng = random.Random(20261228)
+    draws = sorted(
+        sum(rng.choices(delta, k=len(delta))) / len(delta) for _ in range(10000)
+    )
+    return statistics.mean(delta), draws[249], draws[9749]
+
+
+def rates(rows):
+    groups = {}
+    for r in rows:
+        groups.setdefault(r["task"], []).append(r["status"] == "pass")
+    return {task: statistics.mean(group) for task, group in groups.items()}
+
+
+def duration(values):
+    return f"{statistics.median(values):.1f}s" if values else "—"
+
+
+def report(rows, preview):
+    grouped = {key: [r for r in rows if r["profile"] == key] for key in PROFILES}
+    if preview:
+        outcomes = {
+            "pass": "Passed",
+            "tests": "Failed tests",
+            "protected": "Protected files changed",
+            "timeout": "Timed out",
+            "limit": "Output limit",
+            "agent": "Agent error",
+            "grading-timeout": "Grading timeout",
+        }
+        print("## First two tasks\n")
+        print(
+            "One attempt per task and profile. These eight trials count toward the full run. They are too few to rank the models.\n"
+        )
+        print(
+            "| Profile | Grade School | Ledger | Reasoning tokens | Tool errors | Truncations |"
+        )
+        print("|---|---:|---:|---:|---:|---:|")
+        for key, group in grouped.items():
+            cells = [f"{outcomes[r['status']]} · {r['seconds']:.2f}s" for r in group]
+            print(
+                f"| {LABELS[key]} | {' | '.join(cells)} | {sum(r['reasoning'] for r in group)} | {sum(r['tool_errors'] for r in group)} | {sum(r['truncations'] for r in group)} |"
+            )
+        return
+    scores = {k: rates(g) for k, g in grouped.items()}
+    print("## First-attempt success across 40 tasks\n")
+    print(
+        "| Profile | Passed | Pass@1 | Exercises | Core | Hard | Median | Median on passes |"
+    )
+    print("|---|---:|---:|---:|---:|---:|---:|---:|")
+    for key, group in grouped.items():
+        passed = [r for r in group if r["status"] == "pass"]
+        suites = [
+            f"{sum(r['task'] in suite for r in passed)}/{len(suite) * REPS}"
+            for suite in (KATAS, CORE, HARD)
+        ]
+        print(
+            f"| {LABELS[key]} | {len(passed)}/{len(group)} | {statistics.mean(scores[key].values()):.1%} | {' | '.join(suites)} | {duration([r['seconds'] for r in group])} | {duration([r['seconds'] for r in passed])} |"
+        )
+    print("\n## Paired differences in percentage points\n")
+    print("| First minus second | Difference | 95% interval | Includes zero |")
+    print("|---|---:|---:|---|")
+    for a, b in itertools.combinations(PROFILES, 2):
+        mean, lo, hi = paired(scores[a], scores[b])
+        print(
+            f"| {LABELS[a]} − {LABELS[b]} | {mean * 100:+.1f} | [{lo * 100:+.1f}, {hi * 100:+.1f}] | {'Yes' if lo <= 0 <= hi else 'No'} |"
+        )
+    print("\n## What failed\n")
+    print(
+        "| Profile | Tests | Protected files | Timeout | Output limit | Agent | Grading timeout |"
+    )
+    print("|---|---:|---:|---:|---:|---:|---:|")
+    for key, group in grouped.items():
+        counts = Counter(r["status"] for r in group)
+        print(
+            f"| {LABELS[key]} | "
+            + " | ".join(str(counts[s]) for s in STATUSES[1:])
+            + " |"
+        )
+    print("\n## Agent and machine measurements\n")
+    print(
+        "| Profile | Median reasoning tokens | Tool errors / calls | Malformed | Truncations | Swap out (MiB) | Peak sampled swap used (MiB) |"
+    )
+    print("|---|---:|---:|---:|---:|---:|---:|")
+    for key, group in grouped.items():
+        totals = Counter()
+        for row in group:
+            totals.update({k: row[k] for k in METRICS})
+        print(
+            f"| {LABELS[key]} | {statistics.median(r['reasoning'] for r in group):g} | {totals['tool_errors']} / {totals['tools']} | {totals['malformed']} | {totals['truncations']} | {totals['swapout_mib']} | {max(r['swap_used_mib'] for r in group)} |"
+        )
+    print("\n## Passes out of five by task\n")
+    print("| Task | " + " | ".join(LABELS.values()) + " |")
+    print("|---|---:|---:|---:|---:|")
+    for task in KATAS | CORE | HARD:
+        print(
+            f"| {task} | "
+            + " | ".join(str(round(scores[k][task] * REPS)) for k in PROFILES)
+            + " |"
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("csv", type=Path)
+    parser.add_argument("--preview", action="store_true")
+    args = parser.parse_args()
+    rows, digest = load(args.root, args.preview)
+    print(f"Verified {len(rows)} slots, protocol {digest}", file=sys.stderr)
+    with args.csv.open("w", newline="") as out:
+        writer = csv.DictWriter(out, fieldnames=FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+    report(rows, args.preview)
+
+
+if __name__ == "__main__":
+    main()

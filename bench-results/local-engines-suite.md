@@ -1,5 +1,7 @@
 # Local coding agents on a Mac Studio M5 Max: 3 repetitions, four setups (2026-12-12)
 
+**December 28** · [OpenCode on Inkling, Qwen4 and Mistral NeMo](opencode-matrix) compares the same local coding tasks across four profiles.
+
 **OpenCode retest** · [Inkling on oMLX with OpenCode](inkling-opencode) covers seven tasks, six extra Kafka attempts and a downloadable local profile.
 
 **December 24 update** · [Inkling on three harder tasks](agentic-hard) covers a production incident, double booking and a Kafka consumer. [Inkling and Qwen4 on oMLX 0.8.9](omlx-0-8-9) compares five setups across 70 trials.
