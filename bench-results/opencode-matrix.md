@@ -27,7 +27,22 @@ Inkling default wrote a solution and issued its final response, but OpenCode wai
 
 Each attempt starts with an empty OpenCode home and a fresh workspace. The agent can edit and run local checks. It gets one submission, with no feedback from hidden tests. A pass requires a clean finish, every expected test passing and intact protected files. Each task contributes one vote regardless of test count. A tool error can be recovered within an attempt.
 
-Grade School asks for a class roster. Its starter code includes an `added()` method, but the instructions leave its return type unclear. Qwen and Inkling medium returned student names where the hidden tests expected a list of booleans. Ledger has eight visible and five hidden tests, including checks on money handling and monthly totals.
+## Why five of the first eight attempts failed
+
+We checked the saved source files and OpenCode events for the first attempt at Grade School and Ledger. The original scores and CSV still use protocol v1.
+
+| Profile | Passed | Incorrect solution | No source edit | Background timeout |
+|---|---:|---:|---:|---:|
+| Qwen4 · DFlash2 | 1 | 1 | 0 | 0 |
+| Mistral NeMo 12B | 0 | 0 | 2 | 0 |
+| Inkling · medium | 1 | 1 | 0 | 0 |
+| Inkling · default | 1 | 0 | 0 | 1 |
+
+**Grade School left a detail unspecified.** Qwen4 and Inkling medium returned student names from `added()`. The grader expected one boolean per enrollment attempt, including `False` for duplicates. Inkling default wrote code, then OpenCode waited for a background search from the filesystem root until the time limit.
+
+**NeMo stopped after one search on each task.** It looked for TypeScript files in the Python exercise and searched for the literal text `Ledger.monthly_totals()` in Ledger. Neither search led to a source change. The original grader recorded two failed test runs. Ledger has eight visible and five hidden tests, including checks on money handling and monthly totals.
+
+The [v2 protocol](https://github.com/gAmUssA/agent-bench/blob/main/agent-bench/tools/matrix.md#protocol-v2) gives all 33 Python exercises explicit interfaces, keeps grading tests hidden and restricts searches outside the task directory. It detects unchanged submissions and reports model, harness, budget and grading failures separately. Every attempt still counts. The scores on this page come from v1.
 
 ## The 40 tasks
 

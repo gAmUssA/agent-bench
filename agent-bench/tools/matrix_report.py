@@ -11,6 +11,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import matrix_v2
 from matrix import (
     CORE,
     HARD,
@@ -33,11 +34,16 @@ LABELS = {
     "default": "Inkling · default",
 }
 FIELDS = ["profile", "task", "rep", "status", "seconds", *METRICS]
+V2_FIELDS = ["schema_version", *FIELDS, *matrix_v2.PUBLIC]
 
 
-def load(root, preview=False):
+def load(root, preview=False, *, v2=False):
     expected = list(plan())
-    digest = fingerprint(root)
+    digest = matrix_v2.fingerprint(root) if v2 else fingerprint(root)
+    if v2:
+        root = root / "v2"
+    check = matrix_v2.validate if v2 else validate
+    fields = V2_FIELDS if v2 else FIELDS
     paths = {filename(root, slot) for slot in expected}
     if set((root / "records").glob("*.json")) - paths:
         raise ValueError("Unexpected record in matrix")
@@ -46,14 +52,14 @@ def load(root, preview=False):
         if preview and (slot[1] not in PILOT or slot[2] != 1):
             continue
         row = json.loads(filename(root, slot).read_text())
-        validate(row, slot, digest)
+        check(row, slot, digest)
         if (
             type(row["rep"]) is not int
             or type(row["seconds"]) not in (int, float)
             or not math.isfinite(row["seconds"])
         ):
             raise ValueError(f"Invalid numeric fields {slot}")
-        results.append({k: row[k] for k in FIELDS})
+        results.append({k: row[k] for k in fields})
     return results, digest
 
 
@@ -79,11 +85,34 @@ def duration(values):
     return f"{statistics.median(values):.1f}s" if values else "—"
 
 
+def failure_groups(grouped):
+    print("\n## Failure attribution\n")
+    print(
+        "All attempts count toward end-to-end success. Model failures cover submissions that failed checks, left the target unchanged or modified protected inputs. Harness failures cover interactive cancellations and timeouts while waiting on background jobs. Other session limits count against the budget. Grading timeouts count as infrastructure failures. These labels describe what happened. They cannot establish the underlying cause.\n"
+    )
+    print("| Profile | Passed | Model | Harness | Budget | Infrastructure |")
+    print("|---|---:|---:|---:|---:|---:|")
+    for key, group in grouped.items():
+        counts = Counter(row["failure_group"] for row in group)
+        totals = [
+            str(counts[g])
+            for g in ("passed", "model", "harness", "budget", "infrastructure")
+        ]
+        print(f"| {LABELS[key]} | " + " | ".join(totals) + " |")
+
+
 def report(rows, preview):
+    v2 = rows[0].get("schema_version") == 2
+    if v2:
+        print("## OpenCode matrix v2\n")
+
     grouped = {key: [r for r in rows if r["profile"] == key] for key in PROFILES}
     if preview:
         outcomes = {
             "pass": "Passed",
+            "no-edit": "No source edit",
+            "background-wait": "Background wait",
+            "steps": "Step limit",
             "tests": "Failed tests",
             "protected": "Protected files changed",
             "timeout": "Timed out",
@@ -104,6 +133,8 @@ def report(rows, preview):
             print(
                 f"| {LABELS[key]} | {' | '.join(cells)} | {sum(r['reasoning'] for r in group)} | {sum(r['tool_errors'] for r in group)} | {sum(r['truncations'] for r in group)} |"
             )
+        if v2:
+            failure_groups(grouped)
         return
     scores = {k: rates(g) for k, g in grouped.items()}
     print("## First-attempt success across 40 tasks\n")
@@ -128,17 +159,27 @@ def report(rows, preview):
         print(
             f"| {LABELS[a]} − {LABELS[b]} | {mean * 100:+.1f} | [{lo * 100:+.1f}, {hi * 100:+.1f}] | {'Yes' if lo <= 0 <= hi else 'No'} |"
         )
+    if v2:
+        failure_groups(grouped)
+    reasons: list[str] = list(STATUSES[1:])
+    headers = [
+        "Tests",
+        "Protected files",
+        "Timeout",
+        "Output limit",
+        "Agent",
+        "Grading timeout",
+    ]
+    if v2:
+        reasons.extend(["no-edit", "background-wait", "steps"])
+        headers.extend(["No source edit", "Background wait", "Step limit"])
     print("\n## What failed\n")
-    print(
-        "| Profile | Tests | Protected files | Timeout | Output limit | Agent | Grading timeout |"
-    )
-    print("|---|---:|---:|---:|---:|---:|---:|")
+    print("| Profile | " + " | ".join(headers) + " |")
+    print("|---|" + "---:|" * len(headers))
     for key, group in grouped.items():
         counts = Counter(r["status"] for r in group)
         print(
-            f"| {LABELS[key]} | "
-            + " | ".join(str(counts[s]) for s in STATUSES[1:])
-            + " |"
+            f"| {LABELS[key]} | " + " | ".join(str(counts[s]) for s in reasons) + " |"
         )
     print("\n## Agent and machine measurements\n")
     print(
@@ -168,11 +209,16 @@ def main():
     parser.add_argument("root", type=Path)
     parser.add_argument("csv", type=Path)
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument(
+        "--v2", action="store_true", help="Read only schema 2 records under ROOT/v2"
+    )
     args = parser.parse_args()
-    rows, digest = load(args.root, args.preview)
+    rows, digest = load(args.root, args.preview, v2=args.v2)
     print(f"Verified {len(rows)} slots, protocol {digest}", file=sys.stderr)
     with args.csv.open("w", newline="") as out:
-        writer = csv.DictWriter(out, fieldnames=FIELDS, lineterminator="\n")
+        writer = csv.DictWriter(
+            out, fieldnames=V2_FIELDS if args.v2 else FIELDS, lineterminator="\n"
+        )
         writer.writeheader()
         writer.writerows(rows)
     report(rows, args.preview)
