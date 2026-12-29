@@ -21,6 +21,11 @@ function Hero() {
           For <Link href={hrefFor('inkling-opencode')}>OpenCode on Kafka Consumer</Link>, set reasoning effort to medium.
           Inkling solved 3/3 attempts there after 0/3 at the default.
         </p>
+        <p>
+          On <Link href={hrefFor('omlx-0-8-10-dev1')}>oMLX 0.8.10.dev1</Link>, Inkling and Muse Glimmer 1.5 both
+          solved all seven OpenCode tasks. Across three rounds on the hardest fixes, each passed 9/9 attempts.
+          Inkling had the lower median time on all three.
+        </p>
         <div className="btn-row">
           <GlassButton size="lg" asChild>
             <Link href={hrefFor('mistral-5')}>See Mistral 5 demos</Link>
