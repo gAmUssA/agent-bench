@@ -7,3 +7,9 @@ target/
 
 site/node_modules/
 site/dist/
+
+# Local research snapshots and SQLite sidecars
+sources.sqlite3
+sources.sqlite3-journal
+sources.sqlite3-shm
+sources.sqlite3-wal
