@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { ReleaseCharts } from './ReleaseCharts'
+import { TeamResults } from './TeamResults'
 import { Link } from './Link'
 import { Prose } from './Markdown'
 import { HostedCharts, LocalCharts } from './Charts'
@@ -7,6 +8,7 @@ import { BASE, hrefFor } from './lib/routes'
 import type { Page } from './lib/content'
 
 const CHARTS: Record<string, ComponentType | undefined> = {
+  'opencode-teams': TeamResults,
   'omlx-0-8-10-dev1': ReleaseCharts,
   'local-engines-suite': LocalCharts,
   'hosted-models-radius': HostedCharts,
@@ -17,7 +19,7 @@ export function ResultPage({ page }: { page: Page }) {
   const cut = Charts ? page.body.indexOf('\n## About this test') : -1
   const head = cut > 0 ? page.body.slice(0, cut) : ''
   const tail = cut > 0 ? page.body.slice(cut) : page.body
-  const charts = !Charts || cut <= 0 ? null : Charts === ReleaseCharts ? <ReleaseCharts /> : (
+  const charts = !Charts || cut <= 0 ? null : Charts === ReleaseCharts || Charts === TeamResults ? <Charts /> : (
     <section className="chart-block">
       <h2>Charts</h2>
       <p className="sub">Drawn from the same runs as the tables further down, which keep every number.</p>

@@ -1,0 +1,5 @@
+arm,task,round,status,grade,seconds,edit,swapout_mib,failed_checks
+A,kafka,4,timeout,no-edit,300.006,,0,test_duplicate_business_event|test_out_of_order|test_retry|test_cross_partition_duplicate|test_duplicate_delivery_and_failed_gap|test_restart_with_uncommitted_success|test_revocation_is_local|test_same_offsets_different_partitions|test_sparse_prefix|test_stale_callbacks|test_unknown_and_late
+B,kafka,4,pass,pass,294.163,240.987,532,
+C,kafka,4,pass,pass,193.011,159.986,0,
+D,kafka,4,timeout,no-edit,300.007,,0,test_duplicate_business_event|test_out_of_order|test_retry|test_cross_partition_duplicate|test_duplicate_delivery_and_failed_gap|test_restart_with_uncommitted_success|test_revocation_is_local|test_same_offsets_different_partitions|test_sparse_prefix|test_stale_callbacks|test_unknown_and_late

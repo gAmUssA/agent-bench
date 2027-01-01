@@ -1,0 +1,9 @@
+arm,task,round,role,model,state,start,end,first,brief,cache,input,turns,tools,tool_errors,malformed,truncations,output,reasoning,cache_write
+A,kafka,4,lead,omlx/Inkling-2-Mini-oQ4e-mtp,timeout,0.0,300.006,4.325,0,28684,8024,7,5,0,0,1,190,16401,0
+B,kafka,4,explorer,omlx/Inkling-2-Mini-oQ4e-mtp,done,0.001,28.084,5.582,1315,14017,4386,4,8,0,0,0,568,490,0
+B,kafka,4,reviewer,omlx/Inkling-2-Mini-oQ4e-mtp,done,0.001,73.637,3.821,1339,17257,6128,5,8,0,0,0,576,4394,0
+B,kafka,4,lead,omlx/Inkling-2-Mini-oQ4e-mtp,done,73.638,294.163,77.459,0,184198,13189,12,11,0,0,0,4242,13066,0
+C,kafka,4,lead,omlx/Qwen4-35B-A3B-oQ4e-mtp,done,0.0,193.011,2.709,0,156037,19830,14,17,0,0,1,4093,24453,0
+D,kafka,4,explorer,omlx/Qwen4-35B-A3B-oQ4e-mtp,done,0.004,47.967,5.624,982,11730,6044,4,7,0,0,0,408,5126,0
+D,kafka,4,reviewer,omlx/Qwen4-35B-A3B-oQ4e-mtp,done,0.004,29.212,3.337,1014,10781,6416,4,8,0,0,0,705,1765,0
+D,kafka,4,lead,omlx/Qwen4-35B-A3B-oQ4e-mtp,timeout,47.971,300.007,50.938,0,30594,9056,7,11,0,0,1,495,16538,0

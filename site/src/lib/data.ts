@@ -38,6 +38,7 @@ export const RECS = [
 ]
 
 export const CURRENT = [
+  { slug: 'opencode-teams', title: 'OpenCode with and without two helpers', sub: 'Inkling passed 8/9 solo and 7/9 with two helpers. See where the time went in all 45 attempts, including Qwen4 and GPT-6 Luna.' },
   { slug: 'omlx-0-8-10-dev1', title: 'oMLX 0.8.10.dev1 on M5 Max', sub: 'Six models, seven coding tasks and 84 speed measurements. Compare Muse Glimmer with Inkling, Qwen4 and three other local models.' },
   { slug: 'opencode-matrix', title: 'OpenCode on Inkling, Qwen4 and Mistral NeMo', sub: 'First results from Grade School and Ledger. The full comparison covers 40 tasks, five attempts and two reasoning settings for Inkling.' },
   { slug: 'inkling-opencode', title: 'Inkling with OpenCode on oMLX', sub: 'Compare 23 trials with pi, see how six Kafka retests changed the result and download the medium-effort profile.' },

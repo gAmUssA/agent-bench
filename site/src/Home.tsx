@@ -22,11 +22,14 @@ function Hero() {
           Inkling solved 3/3 attempts there after 0/3 at the default.
         </p>
         <p>
-          On <Link href={hrefFor('omlx-0-8-10-dev1')}>oMLX 0.8.10.dev1</Link>, Inkling and Muse Glimmer 1.5 both
-          solved all seven OpenCode tasks. Across three rounds on the hardest fixes, each passed 9/9 attempts.
-          Inkling had the lower median time on all three.
+          In a <Link href={hrefFor('opencode-teams')}>separate test on oMLX 0.8.10.dev1</Link>, Inkling passed
+          8 of 9 attempts solo and 7 of 9 with two helpers. GPT-6 Luna on OpenCode Go passed all nine with
+          two local Inkling helpers.
         </p>
         <div className="btn-row">
+          <GlassButton size="lg" asChild>
+            <Link href={hrefFor('opencode-teams')}>Compare solo and team runs</Link>
+          </GlassButton>
           <GlassButton size="lg" asChild>
             <Link href={hrefFor('mistral-5')}>See Mistral 5 demos</Link>
           </GlassButton>
@@ -40,7 +43,7 @@ function Hero() {
           </GlassButton>
         </div>
         <aside className="notice">
-          <strong>Your mileage may vary.</strong> Everything here ran on one Mac Studio (M5 Max, 64 GB) in December 2026. The original suite used three local runs and one hosted run per task. Other chips, software versions or tasks will give different results, and run-to-run spread is large, so treat small gaps as ties. If you think a result is wrong,{' '}
+          I ran these tests from one Mac Studio (M5 Max, 64 GB). The original suite used three local runs and one hosted run per task. Times varied enough between runs that I’d treat small gaps as ties. If you spot a mistake,{' '}
           <a href="https://github.com/gAmUssA/agent-bench/issues/new?template=result-looks-wrong.yml" target="_blank" rel="noreferrer">open an issue</a>.
         </aside>
       </div>
